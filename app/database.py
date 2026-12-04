@@ -1,5 +1,7 @@
-from sqlalchemy import create_engine, event
+
+from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
 from app.config import settings
 
 
@@ -7,17 +9,26 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(settings().database_url, pool_pre_ping=True,
-                       connect_args={'check_same_thread': False}
-                       if settings().database_url.startswith('sqlite') else {})
-if engine.dialect.name == 'sqlite':
-    @event.listens_for(engine, 'connect')
-    def enable_fk(connection, record):
-        connection.execute('PRAGMA foreign_keys=ON')
+# Motor de conexión PostgreSQL
+engine = create_engine(
+    settings().database_url,
+    pool_pre_ping=True,
+    pool_size=10,
+    max_overflow=20,
+    pool_recycle=1800
+)
 
-SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+
+# Configuración de sesiones
+SessionLocal = sessionmaker(
+    bind=engine,
+    autocommit=False,
+    autoflush=False,
+    expire_on_commit=False
+)
 
 
+# Dependencia para obtener la sesión
 def get_db():
     with SessionLocal() as db:
         yield db
