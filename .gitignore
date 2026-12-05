@@ -1,0 +1,58 @@
+# ==========================================
+# Seguridad y Secretos (ISO 27001)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+local.properties
+
+# ==========================================
+# Backend — Python (FastAPI)
+# ==========================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite3
+
+# ==========================================
+# Web — React + Vite + TypeScript
+# ==========================================
+node_modules/
+web-react/dist/
+web-react/coverage/
+.vite/
+*.local
+
+# ==========================================
+# Móvil y Escritorio — Kotlin / Gradle
+# ==========================================
+.gradle/
+build/
+**/build/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+captures/
+
+# Permitir compilados finales únicamente en /releases
+!releases/*.apk
+!releases/*.jar
+!releases/*.exe
+
+# ==========================================
+# IDEs y Sistema Operativo
+# ==========================================
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

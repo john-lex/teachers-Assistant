@@ -1,101 +1,74 @@
-# teachers-Assistant
-# Teachers — Backend
+# Teacher Assistant — Plataforma Multiplataforma y Multi-Colegio para Docentes
 
-API REST de Teacher Assistant, plataforma para la gestión académica de docentes. Construida con Python, FastAPI, SQLAlchemy y PostgreSQL. Proyecto académico en desarrollo.
+**Teacher Assistant** es una plataforma de productividad y cumplimiento diseñada para docentes de **primaria y secundaria**, especialmente quienes laboran en **dos o más colegios simultáneamente**. Centraliza en una sola cuenta sus colegios, cursos, estudiantes, control de asistencia, calificaciones con auditoría inmutable, material de estudio y calendario de entregas institucionales, con **paridad funcional del 100 % en Web, Escritorio y Móvil**.
 
-## Funciones
+Proyecto desarrollado bajo estándares de **Calidad de Software**: Código Limpio, ISO 9001, ISO 27001, ISO 25010 e ISO 29119.
 
-- Inicio de sesión JWT de profesores, creados por un operador mediante CLI.
-- Registro, consulta, búsqueda, edición y eliminación de estudiantes.
-- Clases, inscripción de estudiantes y archivo de clases.
-- Control de asistencia por clase, estudiante y fecha; registro por lote y corrección de estados.
-- Material de estudio: texto o enlaces HTTP(S), sin subida de archivos.
-- Tareas pendientes e indicadores calculados desde la base de datos.
-- Asistente IA opcional para generar borradores de materiales para docentes. No se envían registros de estudiantes; utilizar exclusivamente temas académicos ficticios sin datos personales. No hay chat ni IA directa para menores.
-- Swagger/OpenAPI, migraciones Alembic y pruebas automatizadas.
+---
 
-## Arquitectura
+## 1. Arquitectura General (1 Backend Puro + 3 Clientes Independientes)
 
-```mermaid
-flowchart LR
-    F[Frontend Teacher Assistant] -->|REST / JSON / JWT| A[FastAPI]
-    A --> R[Routers y validaciones Pydantic]
-    R --> S[Servicios y autorización]
-    S --> D[(PostgreSQL)]
-    R --> D
-    S --> I[OpenAI opcional]
-```
+El sistema sigue un patrón **Cliente-Servidor desacoplado en Monorepo**. El **100 % de las reglas de negocio, persistencia relacional y seguridad** reside en la API REST de Python (`/api/v1`); los tres clientes consumen exactamente el mismo contrato JSON.
 
-```text
-teachers-backend/
-├── app/
-│   ├── main.py           # Inicio de FastAPI
-│   ├── config.py         # Variables de entorno
-│   ├── database.py       # Motor y sesiones SQLAlchemy
-│   ├── models.py         # Entidades
-│   ├── schemas.py        # DTO y validaciones
-│   ├── security.py       # Contraseñas y JWT
-│   ├── create_teacher.py # Creación autorizada de profesores
-│   ├── routers/          # Endpoints REST por módulo
-│   └── services/         # Autorización de recursos, persistencia e IA
-├── migrations/          # Migraciones Alembic
-├── tests/               # Pruebas de la API
-├── docs/                # Contrato OpenAPI y evidencias
-├── compose.yaml         # PostgreSQL local opcional
-├── .env.example
-├── requirements.txt
-├── requirements-dev.txt
-└── README.md
-```
+| Componente | Tecnología | Carpeta | Propósito / Entregable |
+| :--- | :--- | :--- | :--- |
+| **Backend API REST** | Python 3.11 + FastAPI + SQLAlchemy + PostgreSQL/SQLite | `/backend-python` | API pura (`/api/v1`) + Swagger (`/docs`) |
+| **Aplicación Web (SPA)** | React + Vite + TypeScript (minimalista) | `/web-react` | Acceso desde cualquier navegador (`http://localhost:5173`) |
+| **Aplicación de Escritorio** | Kotlin + Compose Multiplatform (`desktopMain`) | `/client-kotlin-multiplatform` | `/releases/teacher-assistant-desktop.jar` (o `.exe`) |
+| **Aplicación Móvil Android** | Kotlin + Compose Multiplatform (`androidMain`) | `/client-kotlin-multiplatform` | `/releases/teacher-assistant-mobile.apk` |
 
-## Instalación (Windows / PowerShell)
+---
 
-Requisitos: Python 3.12 o 3.13, PostgreSQL 16 (o una versión compatible), Git. Docker Desktop es opcional.
+## 2. Matriz de Paridad Funcional (Web = Escritorio = Móvil)
 
-1. Abre la carpeta `teachers-backend` en VS Code o PyCharm y crea un entorno virtual:
+Los 3 clientes implementan los mismos **8 módulos operativos** sincronizados contra la misma base de datos:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+| # | Módulo | Funcionalidades en Web, Escritorio y Móvil |
+| :---: | :--- | :--- |
+| **1** | **Autenticación y Sesión** | Registro/inicio de sesión seguro (JWT + bcrypt), perfil del docente y cierre de sesión limpio. |
+| **2** | **Gestión Multi-Colegio** | CRUD de instituciones (nombre, jornada, escala min/max y nota aprobatoria) + **filtro global** (*Todos los colegios* o colegio específico). |
+| **3** | **Dashboard Diario** | Contadores dinámicos (colegios, clases, estudiantes, entregas pendientes) + lista de próximas entregas y accesos rápidos. |
+| **4** | **Cursos y Asignaturas** | CRUD de grupos de primaria/secundaria (ej. `5B`, `9A`) y asignaturas vinculadas a cada colegio. |
+| **5** | **Mis Estudiantes** | CRUD de estudiantes por curso, contacto de acudiente, observaciones pedagógicas y ficha consolidada (promedio + inasistencias). |
+| **6** | **Control de Asistencia** | Registro diario por lote (`PRESENTE`, `AUSENTE`, `TARDE`, `EXCUSADO`), edición de novedad e historial filtrable. |
+| **7** | **Calificaciones y Auditoría** | Planilla por periodo (1 a 4), validación según escala del colegio, cálculo automático de desempeño (*BAJO, BASICO, ALTO, SUPERIOR*) y trazabilidad inmutable (`audit_logs`). |
+| **8** | **Calendario, Material y Reportes** | Agenda de entregas institucionales (`PENDIENTE`, `EN_PROGRESO`, `ENTREGADO`), biblioteca de material de estudio y **exportación de reportes por colegio** (CSV/JSON). |
 
-2. Crea la base PostgreSQL. En pgAdmin, usando una cuenta administradora, ejecuta por separado (sustituye la contraseña):
+---
 
-```sql
-CREATE ROLE teachers LOGIN PASSWORD 'TU_CONTRASENA_SEGURA';
-CREATE DATABASE teachers OWNER teachers;
-```
+## 3. Distribución del Equipo (2 Subequipos en Paralelo)
+*(Actualizar con nombres y usuarios reales de GitHub antes de la entrega)*
 
-Alternativa: si tienes Docker, configura `POSTGRES_PASSWORD` en `.env` y ejecuta `docker compose up -d`. No utilices simultáneamente dos servidores en el puerto 5432. El volumen conserva los datos; cambiar la variable después de inicializarlo no cambia automáticamente la contraseña existente.
+| Subequipo | Integrante | Usuario GitHub | Responsabilidad Técnica | Evidencias en `docs/` |
+| :--- | :--- | :--- | :--- | :--- |
+| **Backend + Web** | Integrante 1 | `@usuario1` | `backend-python/` (BD 10 tablas, Auth, Multi-Colegio, Notas, Auditoría, `pytest`) | `flake8`, `radon`, `cov-python`, ISO 27001, UML Clases y Secuencia |
+| **Backend + Web** | Integrante 2 | `@usuario2` | `web-react/` (SPA completa en React + Vite + TS, seguridad cliente, `Vitest`, Postman) | `eslint`, `cov-web`, `npm/pnpm audit`, `qa/postman_collection.json`, ISO 29119 |
+| **Móvil + Escritorio** | Integrante 3 | `@usuario3` | `client-kotlin-multiplatform/` (Ktor, Auth, Colegios, Dashboard, Cursos, Estudiantes, Asistencia, `.apk`) | `detekt`, Clean Code Kotlin, `commonTest`, UML Casos de Uso |
+| **Móvil + Escritorio** | Integrante 4 | `@usuario4` | `client-kotlin-multiplatform/` (Layout responsivo, Notas, Calendario, Material, Reportes/Auditoría, `.jar`/`.exe`) | ISO 9001, ISO 25010, UML Despliegue, consolidado `REPORTE_METRICO.md` |
 
-3. Edita `.env`, pega el secreto generado y configura la contraseña real. Si la contraseña tiene caracteres reservados de URL, codifícala en el `DATABASE_URL`.
+---
 
-```dotenv
-DATABASE_URL=postgresql+psycopg://teachers:TU_CONTRASENA_SEGURA@localhost:5432/teachers
-JWT_SECRET=PEGA_AQUI_EL_SECRETO_ALEATORIO_GENERADO
-JWT_MINUTES=60
-CORS_ORIGINS=["http://localhost:5173"]
-OPENAI_ENABLED=false
-OPENAI_API_KEY=
-OPENAI_MODEL=
-```
+## 4. Arranque Rápido (Evaluación Docente)
+1. **Backend API:** Seguir `backend-python/README.md` y levantar en `http://0.0.0.0:8000` (Swagger en `http://localhost:8000/docs`).
+2. **Cliente Web:** Seguir `web-react/README.md` y abrir `http://localhost:5173`.
+3. **Cliente Escritorio:** Ejecutar `java -jar releases/teacher-assistant-desktop.jar` (requiere JDK 17+).
+4. **Cliente Móvil:** Instalar `releases/teacher-assistant-mobile.apk` en emulador Android o celular en la misma red Wi-Fi.
 
-No publiques `.env`. El puerto PostgreSQL debe permanecer privado. Si usas Docker, deja también `POSTGRES_PASSWORD` con el valor real sin codificar en el archivo.
+### Credenciales de Prueba (`seed.py`)
+Incluye un docente precargado con **2 colegios** (*Colegio San José — Mañana* y *Liceo Moderno — Tarde*), cursos, estudiantes, asistencias, calificaciones y entregas próximas:
+- **Correo:** `docente@teacherassistant.edu.co`
+- **Contraseña:** `Docente2026*`
 
-4. Crea las tablas y el primer profesor, sin contraseña visible en los argumentos del comando:
+---
 
-```powershell
-alembic upgrade head
-python -m app.create_teacher --name "Profesor Demo" --email profesor@example.com
-```
-
-5. Ejecuta el backend:
-
-```powershell
-python -m uvicorn app.main:app --reload --port 8000
-```
-
-En Linux/macOS, activa con `source .venv/bin/activate` y copia la configuración con `cp .env.example .env`. El resto de los comandos Python funciona igual.
+## 5. Mapa de Documentación y Evidencias (Informe IEEE)
+- **Guía de trabajo en equipo y llenado de `docs/`:** [`TRABAJO_EN_EQUIPO_Y_METRICAS.md`](./TRABAJO_EN_EQUIPO_Y_METRICAS.md)
+- **Manual Backend (Python / FastAPI):** [`backend-python/README.md`](./backend-python/README.md)
+- **Manual Web (React / Vite / TS):** [`web-react/README.md`](./web-react/README.md)
+- **Manual Móvil y Escritorio (Kotlin Multiplatform):** [`client-kotlin-multiplatform/README.md`](./client-kotlin-multiplatform/README.md)
+- **Diagramas UML (Cap. 2.1):** [`docs/uml/`](./docs/uml/)
+- **Código Limpio (Cap. 2.2):** [`docs/clean-code/`](./docs/clean-code/)
+- **Normas ISO 9001, 27001, 25010 y 29119 (Cap. 2.3):** [`docs/iso/`](./docs/iso/)
+- **Métricas Cuantitativas (Cap. 2.4):** [`docs/metricas/`](./docs/metricas/)
+- **Pruebas Funcionales y Defectos:** [`qa/`](./qa/)
+- **Compilados Finales (Cap. 2.5):** [`releases/`](./releases/)
