@@ -1,0 +1,97 @@
+import { env } from '../config/env';
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface ApiRequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  skipAuth?: boolean;
+  signal?: AbortSignal;
+}
+
+// ISO 27001: JWT stored strictly in memory, never in localStorage or sessionStorage
+let inMemoryToken: string | null = null;
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setAccessToken(token: string | null): void {
+  inMemoryToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return inMemoryToken;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+function buildHeaders(skipAuth: boolean): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (!skipAuth && inMemoryToken) {
+    headers.Authorization = `Bearer ${inMemoryToken}`;
+  }
+  return headers;
+}
+
+async function parseErrorResponse(response: Response): Promise<{ detail: string; code?: string }> {
+  try {
+    const data = (await response.json()) as { detail?: unknown; code?: unknown };
+    const detail = typeof data.detail === 'string' ? data.detail : `Error HTTP ${response.status}`;
+    const code = typeof data.code === 'string' ? data.code : undefined;
+    return { detail, code };
+  } catch {
+    return { detail: `Error de comunicación con el servidor (${response.status}).` };
+  }
+}
+
+async function performFetch(url: string, options: ApiRequestOptions): Promise<Response> {
+  const { method = 'GET', body, skipAuth = false, signal } = options;
+  try {
+    return await fetch(url, {
+      method,
+      headers: buildHeaders(skipAuth),
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    throw new ApiError(
+      'No se pudo conectar con el servidor. Verifica tu conexión o que el backend esté activo.',
+      0,
+      'ERR_NETWORK',
+    );
+  }
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const response = await performFetch(`${env.apiUrl}${path}`, options);
+
+  if (!response.ok) {
+    const { detail, code } = await parseErrorResponse(response);
+    if (response.status === 401 && !options.skipAuth) {
+      setAccessToken(null);
+      unauthorizedHandler?.();
+    }
+    throw new ApiError(detail, response.status, code);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
