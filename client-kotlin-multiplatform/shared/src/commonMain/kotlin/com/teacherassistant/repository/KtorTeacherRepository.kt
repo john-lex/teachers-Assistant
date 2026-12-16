@@ -1,0 +1,58 @@
+package com.teacherassistant.repository
+
+import com.teacherassistant.dto.CourseDto
+import com.teacherassistant.dto.StudentDto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.*
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+
+class KtorTeacherRepository(
+    private val client: HttpClient,
+    private val baseUrl: String = "http://10.0.2.2:8000/api/v1"
+) : TeacherRepository {
+
+    override suspend fun getCourses(institutionId: Long): List<CourseDto> =
+        client.get("$baseUrl/courses") {
+            parameter("institutionId", institutionId)
+        }.body()
+
+    override suspend fun createCourse(course: CourseDto): CourseDto =
+        client.post("$baseUrl/courses") {
+            contentType(ContentType.Application.Json)
+            setBody(course)
+        }.body()
+
+    override suspend fun updateCourse(course: CourseDto): CourseDto =
+        client.put("$baseUrl/courses/${course.id}") {
+            contentType(ContentType.Application.Json)
+            setBody(course)
+        }.body()
+
+    override suspend fun deleteCourse(courseId: Long) {
+        client.delete("$baseUrl/courses/$courseId")
+    }
+
+    override suspend fun getStudents(institutionId: Long, courseId: Long?): List<StudentDto> =
+        client.get("$baseUrl/students") {
+            parameter("institutionId", institutionId)
+            if (courseId != null) parameter("courseId", courseId)
+        }.body()
+
+    override suspend fun createStudent(student: StudentDto): StudentDto =
+        client.post("$baseUrl/students") {
+            contentType(ContentType.Application.Json)
+            setBody(student)
+        }.body()
+
+    override suspend fun updateStudent(student: StudentDto): StudentDto =
+        client.put("$baseUrl/students/${student.id}") {
+            contentType(ContentType.Application.Json)
+            setBody(student)
+        }.body()
+
+    override suspend fun deleteStudent(studentId: Long) {
+        client.delete("$baseUrl/students/$studentId")
+    }
+}
