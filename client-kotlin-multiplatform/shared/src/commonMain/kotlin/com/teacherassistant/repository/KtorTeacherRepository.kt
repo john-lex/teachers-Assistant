@@ -1,5 +1,7 @@
 package com.teacherassistant.repository
 
+import com.teacherassistant.dto.AttendanceBatchRequest
+import com.teacherassistant.dto.AttendanceRecordDto
 import com.teacherassistant.dto.CourseDto
 import com.teacherassistant.dto.StudentDto
 import io.ktor.client.HttpClient
@@ -55,4 +57,27 @@ class KtorTeacherRepository(
     override suspend fun deleteStudent(studentId: Long) {
         client.delete("$baseUrl/students/$studentId")
     }
+
+    override suspend fun getAttendance(courseId: Long, date: String): List<AttendanceRecordDto> =
+        client.get("$baseUrl/attendance") {
+            parameter("courseId", courseId)
+            parameter("date", date)
+        }.body()
+
+    override suspend fun saveAttendanceBatch(request: AttendanceBatchRequest): List<AttendanceRecordDto> =
+        client.post("$baseUrl/attendance/batch") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+
+    override suspend fun getAttendanceHistory(
+        institutionId: Long,
+        courseId: Long?,
+        studentId: Long?
+    ): List<AttendanceRecordDto> =
+        client.get("$baseUrl/attendance/history") {
+            parameter("institutionId", institutionId)
+            if (courseId != null) parameter("courseId", courseId)
+            if (studentId != null) parameter("studentId", studentId)
+        }.body()
 }

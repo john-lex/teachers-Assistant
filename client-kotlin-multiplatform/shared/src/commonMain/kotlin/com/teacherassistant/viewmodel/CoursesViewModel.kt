@@ -13,7 +13,7 @@ class CoursesViewModel(
     private val repository: TeacherRepository,
     private val institutionId: Long
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _coursesState = MutableStateFlow<UiState<List<CourseDto>>>(UiState.Loading)
     val coursesState: StateFlow<UiState<List<CourseDto>>> = _coursesState

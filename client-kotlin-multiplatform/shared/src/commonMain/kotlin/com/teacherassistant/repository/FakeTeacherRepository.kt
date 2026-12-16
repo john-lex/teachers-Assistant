@@ -1,5 +1,7 @@
 package com.teacherassistant.repository
 
+import com.teacherassistant.dto.AttendanceBatchRequest
+import com.teacherassistant.dto.AttendanceRecordDto
 import com.teacherassistant.dto.CourseDto
 import com.teacherassistant.dto.StudentDto
 
@@ -12,6 +14,7 @@ class FakeTeacherRepository : TeacherRepository {
         StudentDto(1, 1, 1, "Ana Pérez", "12345678", "ana@mail.com", "Luis Pérez", "3001234567"),
         StudentDto(2, 1, 1, "Carlos Gómez", "87654321", "carlos@mail.com", "Marta Gómez", "3009876543")
     )
+    private val attendance = mutableListOf<AttendanceRecordDto>()
 
     override suspend fun getCourses(institutionId: Long): List<CourseDto> =
         courses.filter { it.institutionId == institutionId }
@@ -50,4 +53,35 @@ class FakeTeacherRepository : TeacherRepository {
     override suspend fun deleteStudent(studentId: Long) {
         students.removeAll { it.id == studentId }
     }
+
+    override suspend fun getAttendance(courseId: Long, date: String): List<AttendanceRecordDto> =
+        attendance.filter { it.courseId == courseId && it.date == date }
+
+    override suspend fun saveAttendanceBatch(request: AttendanceBatchRequest): List<AttendanceRecordDto> {
+        val saved = request.records.map { rec ->
+            val existingIdx = attendance.indexOfFirst {
+                it.studentId == rec.studentId && it.courseId == rec.courseId && it.date == rec.date
+            }
+            if (existingIdx >= 0) {
+                attendance[existingIdx] = rec
+                rec
+            } else {
+                val new = rec.copy(id = (attendance.maxOfOrNull { it.id ?: 0L } ?: 0L) + 1)
+                attendance.add(new)
+                new
+            }
+        }
+        return saved
+    }
+
+    override suspend fun getAttendanceHistory(
+        institutionId: Long,
+        courseId: Long?,
+        studentId: Long?
+    ): List<AttendanceRecordDto> =
+        attendance.filter {
+            it.institutionId == institutionId &&
+                    (courseId == null || it.courseId == courseId) &&
+                    (studentId == null || it.studentId == studentId)
+        }
 }
