@@ -1,151 +1,222 @@
+/* ==========================================
+   TEACHER ASSISTANT
+   DISEÑO GENERAL DEL LOGIN
+========================================== */
+
 .page {
-  min-height: 100dvh;
+
+  /* Identidad visual */
+  --ink: #261d48;
+  --purple: #49358c;
+  --mint: #83f3d3;
+  --muted: #605c73;
+
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  background: var(--color-bg);
+
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(430px, 1fr);
+
+  min-height: 100svh;
+
+  font-family: Inter, "Segoe UI", sans-serif;
+
+  background: #f7f6fc;
+
+  color: var(--ink);
 }
 
-.heroPanel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 3rem;
-  color: #FFFFFF;
-  background: radial-gradient(circle at 20% 20%, #7C63BA 0%, #5B4B8A 55%, #3B2E63 100%);
-  overflow: hidden;
+.page,
+.page * {
+  box-sizing: border-box;
 }
 
-.heroBadge {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.16);
-  font-size: 0.82rem;
-  font-weight: 600;
+/* ==========================================
+   COLUMNA DERECHA
+========================================== */
+
+.column {
+  display: grid;
+
+  place-items: center;
+
+  min-width: 0;
+
+  padding: clamp(24px, 4vw, 72px);
+
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      #e1faf4,
+      transparent 47%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      #eae5ff,
+      transparent 52%
+    );
 }
 
-.heroTitle {
-  color: #FFFFFF;
-  font-size: clamp(1.9rem, 3vw, 2.55rem);
+/* ==========================================
+   TARJETA PRINCIPAL
+========================================== */
+
+.card {
+  width: min(100%, 460px);
+
+  min-width: 0;
+
+  padding: clamp(24px, 3vw, 42px);
+
+  border: 1px solid #e6e2f2;
+
+  border-radius: 26px;
+
+  background: white;
+
+  box-shadow: 0 22px 65px #30205f12;
+}
+
+/* ==========================================
+   TITULO DEL FORMULARIO
+========================================== */
+
+.card h2 {
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+
   font-weight: 800;
-  line-height: 1.12;
-  margin-top: 1.25rem;
+
+  letter-spacing: -0.04em;
 }
 
-.heroText {
-  margin-top: 1rem;
-  max-width: 460px;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 1.02rem;
+/* ==========================================
+   DESCRIPCION DEL FORMULARIO
+========================================== */
+
+.intro {
+  margin: 9px 0 0;
+
+  color: var(--muted);
+
+  line-height: 1.5;
 }
 
-.heroHighlights {
+/* ==========================================
+   SELECTOR DE LOGIN Y REGISTRO
+========================================== */
+
+.modes {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 2rem;
+
+  grid-template-columns: 1fr 1fr;
+
+  padding: 5px;
+
+  gap: 4px;
+
+  margin: 24px 0;
+
+  background: #f1eff9;
+
+  border-radius: 15px;
 }
 
-.highlightItem {
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 0.92rem;
-}
+/* ==========================================
+   BOTONES DEL SELECTOR
+========================================== */
 
-.formColumn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1.25rem;
-}
+.modes button {
+  font: inherit;
 
-.authCard {
-  width: min(440px, 100%);
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-}
+  font-size: 0.94rem;
 
-.tabRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.4rem;
-  padding: 0.3rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-subtle);
-}
+  font-weight: 650;
 
-.tabBtn {
-  padding: 0.55rem 0.75rem;
-  border: none;
-  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-muted);
-  font-weight: 600;
+
+  color: #584f74;
+
+  border: 0;
+
+  border-radius: 11px;
+
+  min-height: 44px;
+
+  padding: 8px 4px;
+
   cursor: pointer;
 }
 
-.tabBtnActive {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-xs);
+/* Efecto al pasar el cursor */
+
+.modes button:hover {
+  background: #e6e1f5;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* Botón seleccionado */
+
+.modes button[aria-pressed="true"] {
+  background: #30205f;
+
+  color: white;
+
+  box-shadow: 0 3px 8px #30205f29;
 }
 
-.passwordWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
+/* Botón deshabilitado */
+
+.modes button:disabled {
+  cursor: wait;
 }
 
-.passwordInput {
-  padding-right: 5.5rem;
+/* Accesibilidad mediante teclado */
+
+.modes button:focus-visible {
+  outline: 3px solid #7353c6;
+
+  outline-offset: 3px;
 }
 
-.togglePwBtn {
-  position: absolute;
-  right: 0.45rem;
-  border: none;
-  background: transparent;
-  color: var(--color-primary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.3rem 0.5rem;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
+/* ==========================================
+   RESPONSIVE PARA CELULARES Y TABLETAS
+========================================== */
 
-.demoBox {
-  padding: 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-tint);
-  border: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.82rem;
-}
+@media (max-width: 768px) {
 
-@media (max-width: 900px) {
   .page {
     grid-template-columns: 1fr;
+
+    grid-template-rows: auto 1fr;
   }
 
-  .heroPanel {
-    padding: 1.75rem 1.25rem;
+  .column {
+    padding: 22px 14px 34px;
+
+    align-items: start;
   }
 
-  .heroHighlights {
-    display: none;
+  .card {
+    padding: 24px 18px;
+
+    border-radius: 20px;
+  }
+
+  .modes {
+    margin: 20px 0;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD PARA ALTO CONTRASTE
+========================================== */
+
+@media (forced-colors: active) {
+
+  .modes button[aria-pressed="true"] {
+    border: 2px solid Highlight;
   }
 }

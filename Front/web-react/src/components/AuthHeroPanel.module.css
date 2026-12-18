@@ -1,0 +1,449 @@
+/* ==========================================
+   TEACHER ASSISTANT - IDENTIDAD VISUAL
+========================================== */
+
+.heroPanel {
+  --primary: #30205f;
+  --secondary: #49358c;
+  --accent: #83f3d3;
+  --white: #ffffff;
+  --text-secondary: #e2e2f5;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.16);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-height: 100vh;
+  min-height: 100svh;
+
+  padding: clamp(32px, 5vw, 85px);
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at top left,
+      #6946bc 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      #49358c 0%,
+      #30205f 55%,
+      #123957 100%
+    );
+
+  color: var(--white);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  box-sizing: border-box;
+}
+
+.heroPanel *,
+.heroPanel *::before,
+.heroPanel *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   ELEMENTOS DECORATIVOS
+========================================== */
+
+.circleOne,
+.circleTwo {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.circleOne {
+  width: 380px;
+  height: 380px;
+
+  top: -150px;
+  right: -140px;
+
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  animation: floating 12s ease-in-out infinite;
+}
+
+.circleTwo {
+  width: 300px;
+  height: 300px;
+
+  bottom: -120px;
+  left: -120px;
+
+  background: rgba(131, 243, 211, 0.08);
+
+  animation: floating 15s ease-in-out infinite reverse;
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+========================================== */
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+  width: 100%;
+  max-width: 650px;
+
+  margin: auto;
+
+  animation: fadeInUp 0.8s ease-out;
+}
+
+/* ==========================================
+   LOGOTIPO
+========================================== */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 58px;
+  height: 58px;
+
+  border-radius: 18px;
+
+  background: var(--accent);
+  color: #30205f;
+
+  box-shadow: 0 8px 25px rgba(131, 243, 211, 0.2);
+
+  transition: transform 0.3s ease;
+}
+
+.brand:hover .logo {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.brandName {
+  font-size: 1.6rem;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  color: var(--white);
+}
+
+.brandName span {
+  color: var(--accent);
+}
+
+/* ==========================================
+   TITULO Y DESCRIPCION
+========================================== */
+
+.heroIntroduction {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heroTitle {
+  margin: 0;
+
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+
+  color: var(--white);
+}
+
+.heroTitle span {
+  color: var(--accent);
+}
+
+.heroText {
+  margin: 0;
+
+  max-width: 540px;
+
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.7;
+
+  color: var(--text-secondary);
+}
+
+/* ==========================================
+   TARJETAS DE FUNCIONALIDADES
+========================================== */
+
+.heroHighlights {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.highlightItem {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding: 18px 20px;
+
+  background: var(--glass);
+
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.highlightItem:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.highlightItem:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.highlightItem:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.highlightItem:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+@media (hover: hover) {
+  .highlightItem:hover {
+    transform: translateX(6px);
+
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(131, 243, 211, 0.5);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ==========================================
+   ICONOS
+========================================== */
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  background: rgba(131, 243, 211, 0.14);
+  color: var(--accent);
+
+  border-radius: 14px;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.highlightItem:hover .iconContainer {
+  background: var(--accent);
+  color: #30205f;
+}
+
+/* ==========================================
+   TEXTO DE LAS TARJETAS
+========================================== */
+
+.featureContent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.featureContent h2 {
+  margin: 0;
+
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+
+  color: var(--white);
+}
+
+.featureContent p {
+  margin: 0;
+
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.5;
+
+  color: var(--text-secondary);
+}
+
+/* ==========================================
+   PIE DE PAGINA
+========================================== */
+
+.heroFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.heroFooter p {
+  margin: 0;
+
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-align: center;
+
+  color: var(--text-secondary);
+}
+
+.footerLine {
+  flex: 1;
+  height: 1px;
+
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ==========================================
+   ANIMACIONES
+========================================== */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floating {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(20px);
+  }
+}
+
+/* ==========================================
+   DISEÑO RESPONSIVE - TABLETAS
+========================================== */
+
+@media (max-width: 1024px) {
+  .heroPanel {
+    padding: 32px;
+  }
+
+  .heroContent {
+    gap: 24px;
+  }
+
+  .heroTitle {
+    font-size: 2.2rem;
+  }
+
+  .highlightItem {
+    padding: 15px;
+    gap: 14px;
+  }
+
+  .heroText {
+    font-size: 1rem;
+  }
+}
+
+/* ==========================================
+   DISEÑO RESPONSIVE - CELULARES
+========================================== */
+
+@media (max-width: 768px) {
+  .heroPanel {
+    min-height: auto;
+    padding: 32px 24px;
+  }
+
+  .heroContent {
+    gap: 20px;
+  }
+
+  .brand {
+    justify-content: center;
+  }
+
+  .brandName {
+    font-size: 1.4rem;
+  }
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .heroTitle {
+    font-size: 1.9rem;
+    text-align: center;
+    letter-spacing: -0.8px;
+  }
+
+  .heroText {
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  .heroHighlights,
+  .heroFooter {
+    display: none;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .heroPanel *,
+  .heroPanel *::before,
+  .heroPanel *::after {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
