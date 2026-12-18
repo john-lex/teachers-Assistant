@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import './Dialog.module.css';
+import styles from './Dialog.module.css';
 
 interface ConfirmDialogProps {
   open: boolean;

@@ -4,17 +4,17 @@ export function AuthHeroPanel() {
   return (
     <section className={styles.heroPanel} aria-label="Presentación de Teacher Assistant">
       <div>
-        <span className={styles.heroBadge}>Plataforma Multi-Colegio</span>
+        <span className={styles.heroBadge}>Plataforma Docente</span>
         <h1 className={styles.heroTitle}>
-          Tu jornada docente en dos o más colegios, en un solo lugar.
+          Tus clases, estudiantes, asistencia y material en un solo lugar.
         </h1>
         <p className={styles.heroText}>
-          Organiza cursos, asistencia, calificaciones con escala por institución y entregas sin
-          perder el hilo.
+          Centraliza la gestión diaria de tus salones, toma lista en segundos y genera borradores
+          pedagógicos con apoyo de IA.
         </p>
         <div className={styles.heroHighlights}>
           <div className={styles.highlightItem}>
-            Filtro global multi-colegio con escalas independientes.
+            Contrato acoplado 100 % a la API REST FastAPI (`/api`).
           </div>
           <div className={styles.highlightItem}>
             Sesión segura en memoria (ISO 27001), sin tokens en almacenamiento local.

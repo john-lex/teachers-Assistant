@@ -1,18 +1,13 @@
 import { env } from '../config/env';
-import type { DashboardSummary } from '../types/academic';
-import type { GlobalInstitutionFilter } from '../types/institution';
+import type { DashboardStats } from '../types/academic';
 import { apiRequest } from './apiClient';
-import { mockGetDashboardSummary } from './mockApi';
+import { mockGetDashboard } from './mockApi';
 
 export const dashboardService = {
-  async getDashboardSummary(
-    institutionId: GlobalInstitutionFilter,
-    signal?: AbortSignal,
-  ): Promise<DashboardSummary> {
+  async getDashboard(signal?: AbortSignal): Promise<DashboardStats> {
     if (env.useMock) {
-      return mockGetDashboardSummary(institutionId);
+      return mockGetDashboard();
     }
-    const query = institutionId === 'ALL' ? '' : `?institution_id=${institutionId}`;
-    return apiRequest<DashboardSummary>(`/api/v1/dashboard/summary${query}`, { signal });
+    return apiRequest<DashboardStats>('/api/dashboard', { signal });
   },
 };

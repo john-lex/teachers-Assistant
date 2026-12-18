@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   isSafeHttpUrl,
   isValidEmail,
-  isValidPassword,
-  validateGradeScore,
-  validateInstitutionScale,
+  validateAiMinutes,
+  validateClassroomInput,
+  validateDocumentNumber,
+  validateIsoDate,
+  validateMaterialInput,
 } from '../src/utils/validators';
 
 describe('validators', () => {
@@ -12,12 +14,6 @@ describe('validators', () => {
     expect(isValidEmail('docente@teacherassistant.edu.co')).toBe(true);
     expect(isValidEmail('correo-invalido')).toBe(false);
     expect(isValidEmail('sin@dominio')).toBe(false);
-  });
-
-  it('valida complejidad mínima de contraseña', () => {
-    expect(isValidPassword('Docente2026*')).toBe(true);
-    expect(isValidPassword('debil123')).toBe(false);
-    expect(isValidPassword('SinSimbolo2026')).toBe(false);
   });
 
   it('acepta únicamente URLs http/https y rechaza esquemas peligrosos', () => {
@@ -28,16 +24,29 @@ describe('validators', () => {
     expect(isSafeHttpUrl('')).toBe(false);
   });
 
-  it('valida rangos de escala por institución', () => {
-    expect(validateInstitutionScale(1.0, 5.0, 3.0)).toBeNull();
-    expect(validateInstitutionScale(-1, 5.0, 3.0)).not.toBeNull();
-    expect(validateInstitutionScale(5.0, 5.0, 5.0)).not.toBeNull();
-    expect(validateInstitutionScale(1.0, 5.0, 5.5)).not.toBeNull();
+  it('valida documento opcional de estudiante', () => {
+    expect(validateDocumentNumber('')).toBeNull();
+    expect(validateDocumentNumber('104501-A')).toBeNull();
+    expect(validateDocumentNumber('12')).not.toBeNull();
+    expect(validateDocumentNumber('1045 01!')).not.toBeNull();
   });
 
-  it('valida calificación dentro de escala', () => {
-    expect(validateGradeScore(3.5, 1.0, 5.0)).toBe(true);
-    expect(validateGradeScore(0.9, 1.0, 5.0)).toBe(false);
-    expect(validateGradeScore(5.1, 1.0, 5.0)).toBe(false);
+  it('valida fechas ISO reales sin desbordamiento de calendario', () => {
+    expect(validateIsoDate('2026-12-17')).toBe(true);
+    expect(validateIsoDate('2026-02-29')).toBe(false);
+    expect(validateIsoDate('2024-02-29')).toBe(true);
+    expect(validateIsoDate('17/12/2026')).toBe(false);
+  });
+
+  it('valida campos de clases, materiales y duración IA', () => {
+    expect(validateClassroomInput('Álgebra 9A', '9° Secundaria')).toBeNull();
+    expect(validateClassroomInput('', '9°')).not.toBeNull();
+    expect(validateMaterialInput('Guía 1', 'https://ejemplo.org', '')).toBeNull();
+    expect(validateMaterialInput('Guía 2', '', 'Contenido de estudio')).toBeNull();
+    expect(validateMaterialInput('Guía XSS', 'javascript:alert(1)', '')).not.toBeNull();
+    expect(validateMaterialInput('Vacía', '', '')).not.toBeNull();
+    expect(validateAiMinutes(45)).toBeNull();
+    expect(validateAiMinutes(10)).not.toBeNull();
+    expect(validateAiMinutes(200)).not.toBeNull();
   });
 });

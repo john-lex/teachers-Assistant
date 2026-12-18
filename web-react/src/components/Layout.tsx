@@ -2,41 +2,34 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { env } from '../config/env';
 import { useAuth } from '../context/AuthContext';
-import { useInstitutions } from '../context/InstitutionContext';
-import { BookIcon, DashboardIcon, LogoutIcon, MenuIcon, SchoolIcon } from './Icons';
+import { useClassrooms } from '../context/ClassroomContext';
+import {
+  BookIcon,
+  CalendarIcon,
+  CheckSquareIcon,
+  DashboardIcon,
+  LogoutIcon,
+  MenuIcon,
+} from './Icons';
 import styles from './Layout.module.css';
 import { SidebarNav } from './SidebarNav';
 
-const SHIFT_LABEL: Record<string, string> = {
-  MANANA: 'Mañana',
-  TARDE: 'Tarde',
-  UNICA: 'Única',
-};
-
 export function Layout() {
-  const { user, logout } = useAuth();
-  const { institutions, selectedInstitutionId, setSelectedInstitutionId } = useInstitutions();
+  const { teacher, logout } = useAuth();
+  const { classrooms, activeClassroomId, setActiveClassroomId } = useClassrooms();
   const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const handleFilterChange = (rawValue: string) => {
-    setSelectedInstitutionId(rawValue === 'ALL' ? 'ALL' : Number(rawValue));
-  };
 
   return (
     <div className={styles.shell}>
       {drawerOpen ? (
-        <div
-          className={styles.backdrop}
-          onClick={() => setDrawerOpen(false)}
-          aria-hidden="true"
-        />
+        <div className={styles.backdrop} onClick={() => setDrawerOpen(false)} aria-hidden="true" />
       ) : null}
 
       <SidebarNav
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        teacherName={user?.full_name ?? 'Docente'}
-        teacherEmail={user?.email ?? ''}
+        teacherName={teacher?.name ?? 'Docente'}
+        teacherEmail={teacher?.email ?? ''}
       />
 
       <div className={styles.mainColumn}>
@@ -52,38 +45,35 @@ export function Layout() {
             </button>
 
             <div className={styles.filterGroup}>
-              <label htmlFor="global-institution-filter" className={styles.filterLabel}>
-                Colegio activo:
+              <label htmlFor="active-classroom-select" className={styles.filterLabel}>
+                Clase activa:
               </label>
               <select
-                id="global-institution-filter"
-                aria-label="Filtrar por colegio"
+                id="active-classroom-select"
+                aria-label="Seleccionar clase activa"
                 className={styles.filterSelect}
-                value={String(selectedInstitutionId)}
-                onChange={(e) => handleFilterChange(e.target.value)}
+                value={activeClassroomId !== null ? String(activeClassroomId) : ''}
+                onChange={(e) => setActiveClassroomId(e.target.value ? Number(e.target.value) : null)}
+                disabled={classrooms.length === 0}
               >
-                <option value="ALL">Todos los colegios ({institutions.length})</option>
-                {institutions.map((inst) => (
-                  <option key={inst.id} value={String(inst.id)}>
-                    {inst.name} — {SHIFT_LABEL[inst.shift] ?? inst.shift}
-                  </option>
-                ))}
+                {classrooms.length === 0 ? (
+                  <option value="">Sin clases activas</option>
+                ) : (
+                  classrooms.map((item) => (
+                    <option key={item.id} value={String(item.id)}>
+                      {item.name} ({item.grade})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
           </div>
 
           <div className={styles.topbarRight}>
-            {env.useMock ? (
-              <span className={`badge ${styles.mockPill}`} title="Datos locales simulados">
-                Modo Mock
-              </span>
-            ) : null}
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => void logout()}
-              aria-label="Cerrar sesión"
-            >
+            <span className={`badge ${styles.mockPill}`}>
+              {env.useMock ? 'Modo Mock' : 'API FastAPI'}
+            </span>
+            <button type="button" className="btn btn-ghost" onClick={logout} aria-label="Cerrar sesión">
               <LogoutIcon />
               <span className={styles.logoutText}>Salir</span>
             </button>
@@ -95,32 +85,21 @@ export function Layout() {
         </main>
 
         <nav className={styles.bottomNav} aria-label="Accesos rápidos móvil">
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`
-            }
-          >
+          <NavLink to="/dashboard" className={({ isActive }) => `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`}>
             <DashboardIcon />
             <span>Inicio</span>
           </NavLink>
-          <NavLink
-            to="/institutions"
-            className={({ isActive }) =>
-              `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`
-            }
-          >
-            <SchoolIcon />
-            <span>Colegios</span>
-          </NavLink>
-          <NavLink
-            to="/courses"
-            className={({ isActive }) =>
-              `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`
-            }
-          >
+          <NavLink to="/classrooms" className={({ isActive }) => `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`}>
             <BookIcon />
-            <span>Cursos</span>
+            <span>Clases</span>
+          </NavLink>
+          <NavLink to="/attendance" className={({ isActive }) => `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`}>
+            <CheckSquareIcon />
+            <span>Asistencia</span>
+          </NavLink>
+          <NavLink to="/tasks" className={({ isActive }) => `${styles.bottomNavLink} ${isActive ? styles.bottomNavLinkActive : ''}`}>
+            <CalendarIcon />
+            <span>Tareas</span>
           </NavLink>
         </nav>
       </div>

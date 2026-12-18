@@ -1,15 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import type { ComponentType } from 'react';
 import {
-  AwardIcon,
   BookIcon,
   CalendarIcon,
   CheckSquareIcon,
   CloseIcon,
   DashboardIcon,
-  FileBarChartIcon,
   FolderIcon,
-  SchoolIcon,
   UsersIcon,
 } from './Icons';
 import styles from './Layout.module.css';
@@ -18,19 +15,15 @@ interface NavItem {
   to: string;
   label: string;
   icon: ComponentType;
-  sprintBadge?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
-  { to: '/institutions', label: 'Mis Colegios', icon: SchoolIcon },
-  { to: '/courses', label: 'Cursos y Materias', icon: BookIcon, sprintBadge: 'S2' },
-  { to: '/students', label: 'Estudiantes', icon: UsersIcon, sprintBadge: 'S2' },
-  { to: '/attendance', label: 'Asistencia', icon: CheckSquareIcon, sprintBadge: 'S2' },
-  { to: '/grades', label: 'Calificaciones', icon: AwardIcon, sprintBadge: 'S3' },
-  { to: '/deliverables', label: 'Entregas', icon: CalendarIcon, sprintBadge: 'S3' },
-  { to: '/materials', label: 'Material', icon: FolderIcon, sprintBadge: 'S3' },
-  { to: '/reports', label: 'Reportes y Auditoría', icon: FileBarChartIcon, sprintBadge: 'S3' },
+  { to: '/classrooms', label: 'Mis Clases', icon: BookIcon },
+  { to: '/students', label: 'Estudiantes', icon: UsersIcon },
+  { to: '/attendance', label: 'Asistencia', icon: CheckSquareIcon },
+  { to: '/materials', label: 'Material e IA', icon: FolderIcon },
+  { to: '/tasks', label: 'Tareas', icon: CalendarIcon },
 ];
 
 interface SidebarNavProps {
@@ -54,7 +47,7 @@ export function SidebarNav({ open, onClose, teacherName, teacherEmail }: Sidebar
             </span>
             <div>
               <div className={styles.brandTitle}>Teacher Assistant</div>
-              <div className={styles.brandSub}>Gestión Multi-Colegio</div>
+              <div className={styles.brandSub}>Gestión Docente</div>
             </div>
           </div>
           <button
@@ -83,9 +76,6 @@ export function SidebarNav({ open, onClose, teacherName, teacherEmail }: Sidebar
                   <Icon />
                   <span>{item.label}</span>
                 </span>
-                {item.sprintBadge ? (
-                  <span className={styles.sprintTag}>{item.sprintBadge}</span>
-                ) : null}
               </NavLink>
             );
           })}

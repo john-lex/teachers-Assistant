@@ -1,70 +1,99 @@
-import type { Deliverable } from './deliverable';
-
-export type CourseLevel = 'PRIMARIA' | 'SECUNDARIA';
-
-export interface Course {
-  id: number;
-  institution_id: number;
-  name: string;
-  level: CourseLevel;
-  academic_year: number;
-}
-
-export interface Subject {
-  id: number;
-  course_id: number;
-  teacher_id?: number;
-  name: string;
-  weekly_hours: number;
-}
-
 export interface Student {
   id: number;
-  course_id: number;
-  document_number: string;
-  full_name: string;
-  guardian_name: string;
-  guardian_phone: string;
-  notes?: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  document_number: string | null;
+  created_at: string;
 }
 
-export type AttendanceStatus = 'PRESENTE' | 'AUSENTE' | 'TARDE' | 'EXCUSADO';
+export interface StudentInput {
+  first_name: string;
+  last_name: string;
+  email: string;
+  document_number: string | null;
+}
+
+export interface Classroom {
+  id: number;
+  name: string;
+  grade: string;
+  description: string | null;
+  active: boolean;
+}
+
+export interface ClassroomInput {
+  name: string;
+  grade: string;
+  description: string | null;
+}
+
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
+
+export interface AttendanceEntry {
+  student_id: number;
+  status: AttendanceStatus;
+  notes: string | null;
+}
+
+export interface AttendanceInput {
+  day: string;
+  entries: AttendanceEntry[];
+}
 
 export interface AttendanceRecord {
   id: number;
+  classroom_id: number;
   student_id: number;
-  subject_id: number;
-  attendance_date: string;
+  day: string;
   status: AttendanceStatus;
-  observation?: string;
+  notes: string | null;
 }
 
-export type PerformanceLevel = 'BAJO' | 'BASICO' | 'ALTO' | 'SUPERIOR';
-
-export interface GradeRecord {
+export interface Material {
   id: number;
-  student_id: number;
-  subject_id: number;
-  period: 1 | 2 | 3 | 4;
-  score: number;
-  performance_level: PerformanceLevel;
-  updated_at?: string;
-}
-
-export interface StudyMaterial {
-  id: number;
-  subject_id: number;
+  classroom_id: number;
   title: string;
-  description?: string;
-  resource_url: string;
-  created_at?: string;
+  description: string | null;
+  url: string | null;
+  content: string | null;
+  created_at: string;
 }
 
-export interface DashboardSummary {
-  institutions_count: number;
-  classes_count: number;
-  students_count: number;
-  pending_deliverables_count: number;
-  today_attendance_rate?: number;
-  upcoming_deliverables: Deliverable[];
+export interface MaterialInput {
+  title: string;
+  description: string | null;
+  url: string | null;
+  content: string | null;
+}
+
+export interface Task {
+  id: number;
+  title: string;
+  due_date: string | null;
+  completed: boolean;
+}
+
+export interface TaskInput {
+  title: string;
+  due_date: string | null;
+  completed: boolean;
+}
+
+export interface DashboardStats {
+  teacher_name: string;
+  classes: number;
+  students: number;
+  pending: number;
+}
+
+export interface AiMaterialRequest {
+  topic: string;
+  grade: string;
+  minutes: number;
+}
+
+export interface AiMaterialResponse {
+  content: string;
+  requires_review: boolean;
 }
