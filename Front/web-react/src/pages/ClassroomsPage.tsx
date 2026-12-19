@@ -16,6 +16,7 @@ export function ClassroomsPage() {
   const [includeArchived, setIncludeArchived] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [modal, setModal] = useState<{ open: boolean; item: Classroom | null }>({ open: false, item: null });
   const [rosterTarget, setRosterTarget] = useState<Classroom | null>(null);
@@ -50,10 +51,14 @@ export function ClassroomsPage() {
   const handleConfirmArchive = async () => {
     if (!archiving) return;
     setIsArchiving(true);
+    setActionError(null);
     try {
       await classroomsService.archiveClassroom(archiving.id);
       setArchiving(null);
       await Promise.all([loadData(), reloadClassrooms()]);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible archivar la clase.');
+      setArchiving(null);
     } finally {
       setIsArchiving(false);
     }
@@ -76,6 +81,8 @@ export function ClassroomsPage() {
           </button>
         </div>
       </div>
+
+      {actionError ? <div className="alert-error" role="alert" style={{ marginBottom: '1rem' }}>{actionError}</div> : null}
 
       {loading ? (
         <LoadingView message="Cargando tus clases..." />

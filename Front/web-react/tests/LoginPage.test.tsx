@@ -24,7 +24,7 @@ describe('LoginPage', () => {
     fireEvent.change(screen.getByLabelText(/correo electrónico/i), {
       target: { value: 'mal@colegio.edu.co' },
     });
-    fireEvent.change(screen.getByLabelText(/contraseña/i), {
+    fireEvent.change(screen.getByLabelText(/^contraseña$/i), {
       target: { value: 'ClaveMala123' },
     });
     fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }));

@@ -18,6 +18,7 @@ export function MaterialsPage() {
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [modal, setModal] = useState<{ open: boolean; item: Material | null }>({ open: false, item: null });
   const [aiOpen, setAiOpen] = useState(false);
   const [deleting, setDeleting] = useState<Material | null>(null);
@@ -53,10 +54,14 @@ export function MaterialsPage() {
   const handleConfirmDelete = async () => {
     if (!deleting || activeClassroomId === null) return;
     setIsDeleting(true);
+    setActionError(null);
     try {
       await materialsService.deleteMaterial(activeClassroomId, deleting.id);
       setDeleting(null);
       await loadData(activeClassroomId);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible eliminar el material.');
+      setDeleting(null);
     } finally {
       setIsDeleting(false);
     }
@@ -84,6 +89,8 @@ export function MaterialsPage() {
           {classrooms.map((c) => <option key={c.id} value={String(c.id)}>{c.name} ({c.grade})</option>)}
         </select>
       </div>
+
+      {actionError ? <div className="alert-error" role="alert" style={{ marginBottom: '1rem' }}>{actionError}</div> : null}
 
       {loading ? <LoadingView message="Cargando biblioteca de materiales..." /> : error ? <ErrorView message={error} onRetry={() => { if (activeClassroomId !== null) void loadData(activeClassroomId); }} /> : activeClassroomId === null ? (
         <EmptyView title="Primero crea una clase" description="Cada material pertenece a una clase activa." actionLabel="Ir a Mis Clases" onAction={() => navigate('/classrooms')} />

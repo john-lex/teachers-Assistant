@@ -1,0 +1,484 @@
+{
+  "info": {
+    "name": "Teacher Assistant — API REST FastAPI (ISO 29119)",
+    "description": "Colección Postman v2.1 con aserciones automatizadas contra los endpoints reales de backend-python (/api/*).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "teacher_email", "value": "docente@teacherassistant.edu.co" },
+    { "key": "teacher_password", "value": "Docente2026*" },
+    { "key": "classroom_id", "value": "" },
+    { "key": "student_id", "value": "" },
+    { "key": "material_id", "value": "" },
+    { "key": "task_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Salud",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado HTTP 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Base de datos UP', function () { pm.expect(pm.response.json().status).to.eql('UP'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticación",
+      "item": [
+        {
+          "name": "POST /api/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login exitoso 200', function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test('Retorna access_token y teacher', function () {",
+                  "  pm.expect(data).to.have.property('access_token');",
+                  "  pm.expect(data).to.have.property('teacher');",
+                  "});",
+                  "pm.collectionVariables.set('token', data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{teacher_email}}\",\n  \"password\": \"{{teacher_password}}\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET /api/auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Perfil docente 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Contiene id, name y email', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d).to.have.all.keys('id', 'name', 'email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Dashboard",
+      "item": [
+        {
+          "name": "GET /api/dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Contadores numéricos válidos', function () {",
+                  "  const d = pm.response.json();",
+                  "  pm.expect(d.classes).to.be.a('number');",
+                  "  pm.expect(d.students).to.be.a('number');",
+                  "  pm.expect(d.pending).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Clases y Estudiantes",
+      "item": [
+        {
+          "name": "POST /api/classrooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Clase creada 201', function () { pm.response.to.have.status(201); });",
+                  "const d = pm.response.json();",
+                  "pm.expect(d.active).to.eql(true);",
+                  "pm.collectionVariables.set('classroom_id', String(d.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Matemáticas QA 9A\",\n  \"grade\": \"9° Secundaria\",\n  \"description\": \"Salón de prueba automatizada Postman\"\n}"
+            },
+            "url": "{{base_url}}/api/classrooms"
+          }
+        },
+        {
+          "name": "GET /api/classrooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista clases 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Retorna arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/classrooms"
+          }
+        },
+        {
+          "name": "POST /api/students",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estudiante creado 201', function () { pm.response.to.have.status(201); });",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('student_id', String(d.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sofía\",\n  \"last_name\": \"QA\",\n  \"email\": \"sofia.qa.{{$timestamp}}@estudiantes.edu.co\",\n  \"document_number\": \"QA-{{$timestamp}}\"\n}"
+            },
+            "url": "{{base_url}}/api/students"
+          }
+        },
+        {
+          "name": "PUT /api/classrooms/{{classroom_id}}/students/{{student_id}} (Inscribir)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Inscripción exitosa 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/students/{{student_id}}"
+          }
+        },
+        {
+          "name": "GET /api/students",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista estudiantes 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Retorna arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Asistencia",
+      "item": [
+        {
+          "name": "PUT /api/classrooms/{{classroom_id}}/attendance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Asistencia guardada 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Retorna registro PRESENT', function () { pm.expect(pm.response.json()[0].status).to.eql('PRESENT'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"day\": \"2026-12-19\",\n  \"entries\": [\n    { \"student_id\": {{student_id}}, \"status\": \"PRESENT\", \"notes\": \"Registro QA\" }\n  ]\n}"
+            },
+            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/attendance"
+          }
+        },
+        {
+          "name": "GET /api/classrooms/{{classroom_id}}/attendance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Historial asistencia 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Contiene al menos 1 registro', function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/attendance"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Material de Estudio e IA",
+      "item": [
+        {
+          "name": "POST /api/classrooms/{{classroom_id}}/materials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Material creado 201', function () { pm.response.to.have.status(201); });",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('material_id', String(d.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Guía QA de Ecuaciones\",\n  \"description\": \"Recurso verificado por Postman\",\n  \"url\": \"https://es.khanacademy.org/math/algebra\",\n  \"content\": \"Resolver ejercicios 1 a 5.\"\n}"
+            },
+            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/materials"
+          }
+        },
+        {
+          "name": "GET /api/classrooms/{{classroom_id}}/materials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista materiales 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Arreglo no vacío', function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/materials"
+          }
+        },
+        {
+          "name": "POST /api/ai/materials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 (IA activa) o 503 controlado (IA deshabilitada)', function () {",
+                  "  pm.expect([200, 503]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Fracciones equivalentes\",\n  \"grade\": \"5° Primaria\",\n  \"minutes\": 45\n}"
+            },
+            "url": "{{base_url}}/api/ai/materials"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Tareas",
+      "item": [
+        {
+          "name": "POST /api/tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tarea creada 201', function () { pm.response.to.have.status(201); });",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('task_id', String(d.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Revisar taller QA\",\n  \"due_date\": \"2026-12-25\",\n  \"completed\": false\n}"
+            },
+            "url": "{{base_url}}/api/tasks"
+          }
+        },
+        {
+          "name": "GET /api/tasks?completed=false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lista tareas pendientes 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Retorna arreglo', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/tasks?completed=false"
+          }
+        },
+        {
+          "name": "PUT /api/tasks/{{task_id}} (Completar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tarea actualizada 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Estado completed=true', function () { pm.expect(pm.response.json().completed).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Revisar taller QA\",\n  \"due_date\": \"2026-12-25\",\n  \"completed\": true\n}"
+            },
+            "url": "{{base_url}}/api/tasks/{{task_id}}"
+          }
+        },
+        {
+          "name": "DELETE /api/tasks/{{task_id}}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tarea eliminada 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/tasks/{{task_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}

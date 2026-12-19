@@ -10,8 +10,15 @@ import styles from './StudentsPage.module.css';
 export function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const [modal, setModal] = useState<{ open: boolean; item: Student | null }>({ open: false, item: null });
   const [deleting, setDeleting] = useState<Student | null>(null);
@@ -21,14 +28,14 @@ export function StudentsPage() {
     setLoading(true);
     setError(null);
     try {
-      setStudents(await studentsService.listStudents(search, signal));
+      setStudents(await studentsService.listStudents(debouncedSearch, signal));
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : 'No fue posible cargar los estudiantes.');
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [debouncedSearch]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,10 +52,14 @@ export function StudentsPage() {
   const handleConfirmDelete = async () => {
     if (!deleting) return;
     setIsDeleting(true);
+    setActionError(null);
     try {
       await studentsService.deleteStudent(deleting.id);
       setDeleting(null);
       await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible eliminar el estudiante.');
+      setDeleting(null);
     } finally {
       setIsDeleting(false);
     }
@@ -77,6 +88,8 @@ export function StudentsPage() {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+
+      {actionError ? <div className="alert-error" role="alert" style={{ marginBottom: '1rem' }}>{actionError}</div> : null}
 
       <StudentsBody
         loading={loading}
