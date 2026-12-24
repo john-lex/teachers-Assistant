@@ -1,0 +1,57 @@
+.headerRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.title {
+  font-size: clamp(1.45rem, 2.5vw, 1.8rem);
+  font-weight: 800;
+}
+
+.quickAdd {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.taskList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.taskRow {
+  padding: 0.9rem 1.05rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.taskTitleDone {
+  text-decoration: line-through;
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 680px) {
+  .quickAdd {
+    grid-template-columns: 1fr;
+  }
+}

@@ -7,30 +7,29 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { authService } from '../services/auth.service';
 import { setAccessToken, setUnauthorizedHandler } from '../services/apiClient';
-import type { LoginRequest, RegisterRequest, User } from '../types/auth';
+import { authService } from '../services/auth.service';
+import type { LoginRequest, Teacher } from '../types/auth';
 
 interface AuthContextValue {
-  user: User | null;
+  teacher: Teacher | null;
   token: string | null;
   isAuthenticated: boolean;
   login: (payload: LoginRequest) => Promise<void>;
-  register: (payload: RegisterRequest) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // ISO 27001: keep JWT strictly in React state + module memory, never in Web Storage
-  const [user, setUser] = useState<User | null>(null);
+  // ISO 27001: JWT stored strictly in React state + module memory, never in Web Storage
+  const [teacher, setTeacher] = useState<Teacher | null>(null);
   const [token, setToken] = useState<string | null>(null);
 
   const clearSession = useCallback(() => {
     setAccessToken(null);
     setToken(null);
-    setUser(null);
+    setTeacher(null);
   }, []);
 
   useEffect(() => {
@@ -42,36 +41,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const auth = await authService.login(payload);
     setAccessToken(auth.access_token);
     setToken(auth.access_token);
-    setUser(auth.user);
+    setTeacher(auth.teacher);
   }, []);
 
-  const register = useCallback(async (payload: RegisterRequest) => {
-    const auth = await authService.register(payload);
-    setAccessToken(auth.access_token);
-    setToken(auth.access_token);
-    setUser(auth.user);
-  }, []);
-
-  const logout = useCallback(async () => {
-    try {
-      if (token) {
-        await authService.logout();
-      }
-    } finally {
-      clearSession();
-    }
-  }, [clearSession, token]);
+  const logout = useCallback(() => {
+    clearSession();
+  }, [clearSession]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      user,
+      teacher,
       token,
-      isAuthenticated: Boolean(token && user),
+      isAuthenticated: Boolean(token && teacher),
       login,
-      register,
       logout,
     }),
-    [login, logout, register, token, user],
+    [login, logout, teacher, token],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

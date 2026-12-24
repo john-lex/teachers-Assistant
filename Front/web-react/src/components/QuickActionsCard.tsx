@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom';
 import {
-  AwardIcon,
   BookIcon,
   CalendarIcon,
   CheckSquareIcon,
-  SchoolIcon,
+  FolderIcon,
+  SparklesIcon,
   UsersIcon,
 } from './Icons';
 
 const SHORTCUTS = [
-  { to: '/institutions', label: 'Mis Colegios', desc: 'Escalas y jornadas', icon: SchoolIcon },
-  { to: '/courses', label: 'Cursos y Materias', desc: 'Grupos por colegio', icon: BookIcon },
-  { to: '/students', label: 'Estudiantes', desc: 'Fichas y acudientes', icon: UsersIcon },
-  { to: '/attendance', label: 'Tomar Asistencia', desc: 'Registro por lote', icon: CheckSquareIcon },
-  { to: '/grades', label: 'Calificaciones', desc: 'Planilla y SIE', icon: AwardIcon },
-  { to: '/deliverables', label: 'Entregas', desc: 'Calendario docente', icon: CalendarIcon },
+  { to: '/classrooms', label: 'Mis Clases', desc: 'Salones e inscritos', icon: BookIcon },
+  { to: '/students', label: 'Estudiantes', desc: 'Directorio docente', icon: UsersIcon },
+  { to: '/attendance', label: 'Asistencia', desc: 'Lista diaria por clase', icon: CheckSquareIcon },
+  { to: '/materials', label: 'Materiales', desc: 'Guías y enlaces', icon: FolderIcon },
+  { to: '/materials', label: 'Asistente IA', desc: 'Generar borrador', icon: SparklesIcon },
+  { to: '/tasks', label: 'Tareas', desc: 'Agenda docente', icon: CalendarIcon },
 ];
 
 export function QuickActionsCard() {
@@ -26,7 +26,7 @@ export function QuickActionsCard() {
           const Icon = item.icon;
           return (
             <Link
-              key={item.to}
+              key={item.label}
               to={item.to}
               style={{
                 padding: '0.85rem',
