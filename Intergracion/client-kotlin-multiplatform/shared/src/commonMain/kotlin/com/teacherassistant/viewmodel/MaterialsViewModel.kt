@@ -13,7 +13,7 @@ class MaterialsViewModel(
     private val repository: TeacherRepository,
     private val classroomId: Long
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     private val _materialsState = MutableStateFlow<UiState<List<MaterialDto>>>(UiState.Loading)
     val materialsState: StateFlow<UiState<List<MaterialDto>>> = _materialsState

@@ -13,7 +13,7 @@ class TasksViewModel(
     private val repository: TeacherRepository,
     private val teacherId: Long
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     private val _tasksState = MutableStateFlow<UiState<List<TaskDto>>>(UiState.Loading)
     val tasksState: StateFlow<UiState<List<TaskDto>>> = _tasksState
