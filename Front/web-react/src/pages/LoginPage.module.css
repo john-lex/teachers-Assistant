@@ -1,0 +1,222 @@
+/* ==========================================
+   TEACHER ASSISTANT
+   DISEÑO GENERAL DEL LOGIN
+========================================== */
+
+.page {
+
+  /* Identidad visual */
+  --ink: #261d48;
+  --purple: #49358c;
+  --mint: #83f3d3;
+  --muted: #605c73;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(430px, 1fr);
+
+  min-height: 100svh;
+
+  font-family: Inter, "Segoe UI", sans-serif;
+
+  background: #f7f6fc;
+
+  color: var(--ink);
+}
+
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   COLUMNA DERECHA
+========================================== */
+
+.column {
+  display: grid;
+
+  place-items: center;
+
+  min-width: 0;
+
+  padding: clamp(24px, 4vw, 72px);
+
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      #e1faf4,
+      transparent 47%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      #eae5ff,
+      transparent 52%
+    );
+}
+
+/* ==========================================
+   TARJETA PRINCIPAL
+========================================== */
+
+.card {
+  width: min(100%, 460px);
+
+  min-width: 0;
+
+  padding: clamp(24px, 3vw, 42px);
+
+  border: 1px solid #e6e2f2;
+
+  border-radius: 26px;
+
+  background: white;
+
+  box-shadow: 0 22px 65px #30205f12;
+}
+
+/* ==========================================
+   TITULO DEL FORMULARIO
+========================================== */
+
+.card h2 {
+  margin: 0;
+
+  color: var(--ink);
+
+  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+
+  font-weight: 800;
+
+  letter-spacing: -0.04em;
+}
+
+/* ==========================================
+   DESCRIPCION DEL FORMULARIO
+========================================== */
+
+.intro {
+  margin: 9px 0 0;
+
+  color: var(--muted);
+
+  line-height: 1.5;
+}
+
+/* ==========================================
+   SELECTOR DE LOGIN Y REGISTRO
+========================================== */
+
+.modes {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  padding: 5px;
+
+  gap: 4px;
+
+  margin: 24px 0;
+
+  background: #f1eff9;
+
+  border-radius: 15px;
+}
+
+/* ==========================================
+   BOTONES DEL SELECTOR
+========================================== */
+
+.modes button {
+  font: inherit;
+
+  font-size: 0.94rem;
+
+  font-weight: 650;
+
+  background: transparent;
+
+  color: #584f74;
+
+  border: 0;
+
+  border-radius: 11px;
+
+  min-height: 44px;
+
+  padding: 8px 4px;
+
+  cursor: pointer;
+}
+
+/* Efecto al pasar el cursor */
+
+.modes button:hover {
+  background: #e6e1f5;
+}
+
+/* Botón seleccionado */
+
+.modes button[aria-pressed="true"] {
+  background: #30205f;
+
+  color: white;
+
+  box-shadow: 0 3px 8px #30205f29;
+}
+
+/* Botón deshabilitado */
+
+.modes button:disabled {
+  cursor: wait;
+}
+
+/* Accesibilidad mediante teclado */
+
+.modes button:focus-visible {
+  outline: 3px solid #7353c6;
+
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE PARA CELULARES Y TABLETAS
+========================================== */
+
+@media (max-width: 768px) {
+
+  .page {
+    grid-template-columns: 1fr;
+
+    grid-template-rows: auto 1fr;
+  }
+
+  .column {
+    padding: 22px 14px 34px;
+
+    align-items: start;
+  }
+
+  .card {
+    padding: 24px 18px;
+
+    border-radius: 20px;
+  }
+
+  .modes {
+    margin: 20px 0;
+  }
+}
+
+/* ==========================================
+   ACCESIBILIDAD PARA ALTO CONTRASTE
+========================================== */
+
+@media (forced-colors: active) {
+
+  .modes button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+}
