@@ -7,6 +7,10 @@ export function isValidEmail(email: string): boolean {
   return EMAIL_REGEX.test(email.trim());
 }
 
+export function isRequiredText(value: string): boolean {
+  return value.trim().length > 0;
+}
+
 export function isSafeHttpUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
@@ -20,10 +24,12 @@ export function isSafeHttpUrl(rawUrl: string): boolean {
   }
 }
 
-export function isValidPassword(password: string): boolean {
-  return PASSWORD_REGEX.test(password);
+export function isOptionalSafeHttpUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl || !rawUrl.trim()) {
+    return true;
+  }
+  return isSafeHttpUrl(rawUrl);
 }
-
 
 export function validateDocumentNumber(doc: string): string | null {
   const trimmed = doc.trim();

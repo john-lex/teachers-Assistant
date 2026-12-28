@@ -120,7 +120,7 @@ export function LoginPage() {
             </div>
           ) : (
             <p className="field-hint">
-              ¿Sin cuenta? Un administrador debe crearla desde <code>app.create_teacher</code>.
+              ¿Sin cuenta? Un administrador debe crearla desde.
             </p>
           )}
         </div>

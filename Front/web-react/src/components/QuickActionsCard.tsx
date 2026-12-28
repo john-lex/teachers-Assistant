@@ -3,8 +3,8 @@ import {
   BookIcon,
   CalendarIcon,
   CheckSquareIcon,
+  FileBarChartIcon,
   FolderIcon,
-  SparklesIcon,
   UsersIcon,
 } from './Icons';
 
@@ -12,9 +12,9 @@ const SHORTCUTS = [
   { to: '/classrooms', label: 'Mis Clases', desc: 'Salones e inscritos', icon: BookIcon },
   { to: '/students', label: 'Estudiantes', desc: 'Directorio docente', icon: UsersIcon },
   { to: '/attendance', label: 'Asistencia', desc: 'Lista diaria por clase', icon: CheckSquareIcon },
-  { to: '/materials', label: 'Materiales', desc: 'Guías y enlaces', icon: FolderIcon },
-  { to: '/materials', label: 'Asistente IA', desc: 'Generar borrador', icon: SparklesIcon },
+  { to: '/materials', label: 'Material e IA', desc: 'Guías, enlaces e IA', icon: FolderIcon },
   { to: '/tasks', label: 'Tareas', desc: 'Agenda docente', icon: CalendarIcon },
+  { to: '/reports', label: 'Reportes CSV', desc: 'Asistencia exportable', icon: FileBarChartIcon },
 ];
 
 export function QuickActionsCard() {

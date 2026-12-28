@@ -63,7 +63,7 @@ describe('apiClient', () => {
     );
 
     await expect(apiRequest('/api/students', { method: 'POST', body: {} })).rejects.toThrow(
-      'Datos inválidos: value is not a valid email address',
+      'Datos inválidos: email: value is not a valid email address',
     );
   });
 

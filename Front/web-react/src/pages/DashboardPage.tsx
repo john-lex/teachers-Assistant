@@ -16,6 +16,7 @@ export function DashboardPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
   const loadData = useCallback(async (signal?: AbortSignal) => {
@@ -44,6 +45,7 @@ export function DashboardPage() {
 
   const handleToggleTask = async (task: Task) => {
     setTogglingId(task.id);
+    setActionError(null);
     try {
       await tasksService.updateTask(task.id, {
         title: task.title,
@@ -51,6 +53,8 @@ export function DashboardPage() {
         completed: !task.completed,
       });
       await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible actualizar la tarea.');
     } finally {
       setTogglingId(null);
     }
@@ -64,6 +68,8 @@ export function DashboardPage() {
           <p className="field-hint">Resumen operativo de tus clases, estudiantes y tareas.</p>
         </div>
       </div>
+
+      {actionError ? <div className="alert-error" role="alert" style={{ marginBottom: '1rem' }}>{actionError}</div> : null}
 
       {loading ? (
         <LoadingView message="Cargando resumen de tu jornada..." />

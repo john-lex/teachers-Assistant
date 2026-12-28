@@ -1,0 +1,50 @@
+
+ RUN  v4.1.12 D:/proyectos/projecto/teachers-Assistant/Front/web-react
+      Coverage enabled with v8
+
+ ✓ tests/validators.test.ts (5 tests) 15ms
+ ✓ tests/apiClient.test.ts (4 tests) 37ms
+ ✓ tests/sprint3.test.ts (5 tests) 43ms
+ ✓ tests/LoginPage.test.tsx (2 tests) 745ms
+     ✓ muestra alerta de error ante credenciales incorrectas (401)  483ms
+ ✓ tests/DashboardPage.test.tsx (3 tests) 858ms
+     ✓ muestra el saludo del docente, contadores KPI y tareas pendientes  350ms
+
+ Test Files  5 passed (5)
+      Tests  19 passed (19)
+   Start at  21:05:28
+   Duration  16.11s (transform 1.99s, setup 8.92s, import 7.31s, tests 1.70s, environment 40.16s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   70.19 |    60.85 |   68.22 |   74.46 |                   
+ components        |   68.05 |    56.25 |   63.41 |   72.05 |                   
+  ...tialsForm.tsx |      75 |    61.76 |      80 |   84.37 | 34,37,63-64,124   
+  ...HeroPanel.tsx |     100 |      100 |     100 |     100 |                   
+  ...atusBadge.tsx |   66.66 |       50 |     100 |   66.66 | 5                 
+  Icons.tsx        |   36.84 |      100 |   36.84 |   36.84 | 14,38-74,82       
+  ...TasksCard.tsx |     100 |       50 |     100 |     100 | 24-53             
+  ...tionsCard.tsx |     100 |      100 |     100 |     100 |                   
+  StatCard.tsx     |     100 |      100 |     100 |     100 |                   
+  ...eFeedback.tsx |   66.66 |    28.57 |   66.66 |   66.66 | 21                
+ config            |   85.71 |       50 |     100 |   85.71 |                   
+  env.ts           |   85.71 |       50 |     100 |   85.71 | 16                
+ context           |      80 |       75 |      75 |   79.16 |                   
+  AuthContext.tsx  |      80 |       75 |      75 |   79.16 | 30-32,48,69       
+ pages             |   95.55 |       68 |     100 |   97.67 |                   
+  ...boardPage.tsx |   94.11 |    63.15 |     100 |   96.87 | 57                
+  LoginPage.tsx    |     100 |    83.33 |     100 |     100 | 40                
+ services          |   54.65 |    48.11 |   56.41 |   60.14 |                   
+  apiClient.ts     |   87.23 |    75.67 |     100 |   89.13 | 60,80-82,97,120   
+  ...ce.service.ts |    12.5 |        0 |       0 |   16.66 | 12-21             
+  auth.service.ts  |   42.85 |       25 |      50 |   42.85 | 11-22             
+  ...ms.service.ts |    4.34 |        0 |       0 |    6.25 | 16-48             
+  ...rd.service.ts |      75 |       50 |     100 |      75 | 11                
+  ...ls.service.ts |   31.25 |       20 |      40 |   45.45 | 36-52             
+  ...ts.service.ts |   69.04 |       80 |    87.5 |   65.78 | 38,95-112         
+  tasks.service.ts |   35.71 |       30 |      25 |      40 | 19-30             
+ utils             |   93.87 |    95.23 |     100 |   93.87 |                   
+  validators.ts    |   93.87 |    95.23 |     100 |   93.87 | 22,67,77          
+-------------------|---------|----------|---------|---------|-------------------

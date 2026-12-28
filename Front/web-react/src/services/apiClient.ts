@@ -50,10 +50,18 @@ function buildHeaders(skipAuth: boolean): Record<string, string> {
   return headers;
 }
 
+function formatSingleValidationError(item: ValidationErrorItem): string {
+  const msg = typeof item.msg === 'string' ? item.msg : '';
+  if (!msg) return '';
+  if (Array.isArray(item.loc) && item.loc.length > 0) {
+    const field = String(item.loc[item.loc.length - 1]);
+    return `${field}: ${msg}`;
+  }
+  return msg;
+}
+
 function formatValidationDetail(items: ValidationErrorItem[]): string {
-  const messages = items
-    .map((item) => (typeof item.msg === 'string' ? item.msg : ''))
-    .filter(Boolean);
+  const messages = items.map(formatSingleValidationError).filter(Boolean);
   return messages.length > 0
     ? `Datos inválidos: ${messages.join(' · ')}`
     : 'Revisa los campos ingresados.';

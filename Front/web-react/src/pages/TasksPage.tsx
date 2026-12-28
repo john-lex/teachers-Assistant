@@ -1,13 +1,25 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { EditIcon, PlusIcon, TrashIcon } from '../components/Icons';
+import { PlusIcon } from '../components/Icons';
 import { EmptyView, ErrorView, LoadingView } from '../components/StateFeedback';
+import { TaskItemRow } from '../components/TaskItemRow';
 import { TaskModal } from '../components/TaskModal';
 import { tasksService } from '../services/tasks.service';
 import type { Task, TaskInput } from '../types/academic';
+import { isRequiredText } from '../utils/validators';
 import styles from './TasksPage.module.css';
 
 type TaskFilter = 'ALL' | 'PENDING' | 'COMPLETED';
+
+function sortTasksByDueDate(list: Task[]): Task[] {
+  return [...list].sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    if (a.due_date && b.due_date) return a.due_date.localeCompare(b.due_date);
+    if (a.due_date) return -1;
+    if (b.due_date) return 1;
+    return b.id - a.id;
+  });
+}
 
 export function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -16,6 +28,7 @@ export function TasksPage() {
   const [dueDate, setDueDate] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,23 +53,34 @@ export function TasksPage() {
     return () => controller.abort();
   }, [loadData]);
 
+  const sortedTasks = useMemo(() => sortTasksByDueDate(tasks), [tasks]);
+  const todayIso = new Date().toISOString().slice(0, 10);
+
   const handleQuickAdd = async (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!isRequiredText(title)) return;
     setBusy(true);
+    setActionError(null);
     try {
       await tasksService.createTask({ title: title.trim(), due_date: dueDate || null, completed: false });
       setTitle('');
       setDueDate('');
       await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible crear la tarea.');
     } finally {
       setBusy(false);
     }
   };
 
   const handleToggle = async (task: Task) => {
-    await tasksService.updateTask(task.id, { title: task.title, due_date: task.due_date, completed: !task.completed });
-    await loadData();
+    setActionError(null);
+    try {
+      await tasksService.updateTask(task.id, { title: task.title, due_date: task.due_date, completed: !task.completed });
+      await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible actualizar la tarea.');
+    }
   };
 
   const handleSaveEdit = async (payload: TaskInput) => {
@@ -68,10 +92,14 @@ export function TasksPage() {
   const handleDelete = async () => {
     if (!deleting) return;
     setBusy(true);
+    setActionError(null);
     try {
       await tasksService.deleteTask(deleting.id);
       setDeleting(null);
       await loadData();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'No fue posible eliminar la tarea.');
+      setDeleting(null);
     } finally {
       setBusy(false);
     }
@@ -82,14 +110,14 @@ export function TasksPage() {
       <div className={styles.headerRow}>
         <div>
           <h1 className={styles.title}>Tareas y Pendientes</h1>
-          <p className="field-hint">Agenda personal del docente sincronizada con el Dashboard.</p>
+          <p className="field-hint">Agenda ordenada por fecha límite con alertas de vencimiento.</p>
         </div>
       </div>
 
       <form className={`card ${styles.quickAdd}`} onSubmit={(e) => void handleQuickAdd(e)}>
         <input type="text" aria-label="Nueva tarea" className="field-input" placeholder="Ej. Revisar evaluaciones de 9A..." value={title} onChange={(e) => setTitle(e.target.value)} required />
         <input type="date" aria-label="Fecha límite" className="field-input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-        <button type="submit" className="btn btn-primary" disabled={busy || !title.trim()}><PlusIcon /><span>Agregar</span></button>
+        <button type="submit" className="btn btn-primary" disabled={busy || !isRequiredText(title)}><PlusIcon /><span>Agregar</span></button>
       </form>
 
       <div className={styles.filterRow} role="group" aria-label="Filtrar tareas">
@@ -100,24 +128,14 @@ export function TasksPage() {
         ))}
       </div>
 
-      {loading ? <LoadingView message="Cargando tareas..." /> : error ? <ErrorView message={error} onRetry={() => void loadData()} /> : tasks.length === 0 ? (
+      {actionError ? <div className="alert-error" role="alert" style={{ marginBottom: '1rem' }}>{actionError}</div> : null}
+
+      {loading ? <LoadingView message="Cargando tareas..." /> : error ? <ErrorView message={error} onRetry={() => void loadData()} /> : sortedTasks.length === 0 ? (
         <EmptyView title="No hay tareas en esta vista" description="Agrega una nueva tarea arriba para organizar tus próximos pendientes." />
       ) : (
         <ul className={styles.taskList}>
-          {tasks.map((task) => (
-            <li key={task.id} className={`card fade-up ${styles.taskRow}`}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', cursor: 'pointer', flex: 1 }}>
-                <input type="checkbox" checked={task.completed} onChange={() => void handleToggle(task)} />
-                <span>
-                  <strong className={task.completed ? styles.taskTitleDone : ''} style={{ display: 'block' }}>{task.title}</strong>
-                  <span className="field-hint">{task.due_date ? `Vence ${task.due_date}` : 'Sin fecha límite'}</span>
-                </span>
-              </label>
-              <div style={{ display: 'flex', gap: '0.35rem' }}>
-                <button type="button" className="btn btn-ghost" aria-label={`Editar ${task.title}`} onClick={() => setEditing(task)}><EditIcon /></button>
-                <button type="button" className="btn btn-danger" aria-label={`Eliminar ${task.title}`} onClick={() => setDeleting(task)}><TrashIcon /></button>
-              </div>
-            </li>
+          {sortedTasks.map((task) => (
+            <TaskItemRow key={task.id} task={task} todayIso={todayIso} onToggle={(t) => void handleToggle(t)} onEdit={setEditing} onDelete={setDeleting} />
           ))}
         </ul>
       )}
