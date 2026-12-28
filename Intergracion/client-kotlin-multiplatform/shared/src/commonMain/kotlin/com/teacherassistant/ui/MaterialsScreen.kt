@@ -99,7 +99,11 @@ private fun MaterialFormDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Título") })
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Descripción") })
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Descripción") }
+                )
                 OutlinedTextField(value = url, onValueChange = { url = it }, label = { Text("URL") })
                 OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Contenido") })
             }
