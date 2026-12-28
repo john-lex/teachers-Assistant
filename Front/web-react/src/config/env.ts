@@ -4,7 +4,7 @@ interface AppEnv {
 }
 
 function normalizeApiUrl(rawUrl: string | undefined): string {
-  const candidate = (rawUrl ?? 'http://localhost:8000').trim().replace(/\/+$/, '');
+  const candidate = (rawUrl ?? 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
@@ -13,10 +13,10 @@ function normalizeApiUrl(rawUrl: string | undefined): string {
   } catch {
     // Fallback to safe local default if VITE_API_URL is malformed
   }
-  return 'http://localhost:8000';
+  return 'http://127.0.0.1:8000';
 }
 
 export const env: AppEnv = {
   apiUrl: normalizeApiUrl(import.meta.env.VITE_API_URL),
-  useMock: (import.meta.env.VITE_USE_MOCK ?? 'true').toLowerCase() !== 'false',
+  useMock: (import.meta.env.VITE_USE_MOCK ?? 'false').toLowerCase() === 'true',
 };

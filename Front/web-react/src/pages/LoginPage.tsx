@@ -39,7 +39,7 @@ export function LoginPage() {
           <AuthCredentialsForm busy={busy} onSubmit={submit} />
           {!env.useMock ? (
             <p className={styles.intro}>
-              ¿Sin cuenta? Un administrador debe crearla desde <code>app.create_teacher</code>.
+              ¿Sin cuenta? Un administrador debe crearla.
             </p>
           ) : null}
         </div>
