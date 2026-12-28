@@ -6,6 +6,7 @@ import {
   CheckSquareIcon,
   CloseIcon,
   DashboardIcon,
+  FileBarChartIcon,
   FolderIcon,
   UsersIcon,
 } from './Icons';
@@ -24,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/attendance', label: 'Asistencia', icon: CheckSquareIcon },
   { to: '/materials', label: 'Material e IA', icon: FolderIcon },
   { to: '/tasks', label: 'Tareas', icon: CalendarIcon },
+  { to: '/reports', label: 'Reportes', icon: FileBarChartIcon },
 ];
 
 interface SidebarNavProps {

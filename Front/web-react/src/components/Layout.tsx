@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { env } from '../config/env';
 import { useAuth } from '../context/AuthContext';
 import { useClassrooms } from '../context/ClassroomContext';
+import { BackendStatusBadge } from './BackendStatusBadge';
 import {
   BookIcon,
   CalendarIcon,
@@ -70,9 +70,7 @@ export function Layout() {
           </div>
 
           <div className={styles.topbarRight}>
-            <span className={`badge ${styles.mockPill}`}>
-              {env.useMock ? 'Modo Mock' : 'API FastAPI'}
-            </span>
+            <BackendStatusBadge />
             <button type="button" className="btn btn-ghost" onClick={logout} aria-label="Cerrar sesión">
               <LogoutIcon />
               <span className={styles.logoutText}>Salir</span>

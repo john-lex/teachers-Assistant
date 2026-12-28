@@ -8,6 +8,7 @@ import { ClassroomsPage } from './pages/ClassroomsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MaterialsPage } from './pages/MaterialsPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { TasksPage } from './pages/TasksPage';
 
@@ -27,6 +28,7 @@ export function App() {
                 <Route path="/attendance" element={<AttendancePage />} />
                 <Route path="/materials" element={<MaterialsPage />} />
                 <Route path="/tasks" element={<TasksPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
