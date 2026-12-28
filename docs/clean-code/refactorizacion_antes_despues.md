@@ -127,3 +127,24 @@ OutlinedTextField(value = description, onValueChange = { description = it }, lab
 
 // TasksScreen.kt: línea larga
 OutlinedTextField(value = dueDate, onValueChange = { dueDate = it }, label = { Text("Fecha (YYYY-MM-DD)") })
+
+### Después de la refactorización
+
+Se configuró `detekt.yml` con umbrales y reglas adecuadas al proyecto KMP (permitir `FunctionNaming` en composables, `TooGenericExceptionCaught`, `TooManyFunctions` hasta 30, `WildcardImport` y `MagicNumber` en archivos de prueba). Además, se corrigieron manualmente las advertencias reales:
+
+```kotlin
+// AttendanceScreen.kt: variable sin usar eliminada
+
+// MaterialsScreen.kt: línea partida en varias líneas
+OutlinedTextField(
+    value = description,
+    onValueChange = { description = it },
+    label = { Text("Descripción") }
+)
+
+// TasksScreen.kt: línea partida
+OutlinedTextField(
+    value = dueDate,
+    onValueChange = { dueDate = it },
+    label = { Text("Fecha (YYYY-MM-DD)") }
+)
