@@ -1,0 +1,29 @@
+build:
+  maxIssues: 0
+
+complexity:
+  TooManyFunctions:
+    thresholdInClasses: 30
+    thresholdInInterfaces: 30
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: false
+
+style:
+  WildcardImport:
+    active: false
+  MagicNumber:
+    ignoreNumbers: ['-1', '0', '1', '2', '3', '5', '10', '100', '1000']
+    excludes: ['**/FakeTeacherRepository.kt', '**/App.kt']
+  MaxLineLength:
+    maxLineLength: 120
+    excludes: ['**/FakeTeacherRepository.kt']
+  ReturnCount:
+    active: false

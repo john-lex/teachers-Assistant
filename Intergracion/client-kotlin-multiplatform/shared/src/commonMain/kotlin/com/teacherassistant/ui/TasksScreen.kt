@@ -100,7 +100,11 @@ private fun TaskFormDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Título") })
-                OutlinedTextField(value = dueDate, onValueChange = { dueDate = it }, label = { Text("Fecha (YYYY-MM-DD)") })
+                OutlinedTextField(
+                    value = dueDate,
+                    onValueChange = { dueDate = it },
+                    label = { Text("Fecha (YYYY-MM-DD)") }
+                )
             }
         },
         confirmButton = {

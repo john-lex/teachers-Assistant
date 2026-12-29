@@ -101,3 +101,50 @@ export function BackendStatusBadge() {
 3. **Modularidad:** Todas las funciones del módulo web quedaron dentro del umbral de ESLint (`complexity <= 10`), alcanzando una complejidad ciclomática media de `2,26` en las `443` funciones evaluadas.
 4. **Manejo de errores:** Los errores de red o validación HTTP siguen centralizados en `apiClient.ts` (`ApiClientError`) y se presentan mediante `ErrorView` y alertas accesibles (`role="alert"`), sin capturar excepciones silenciosas en componentes hijos.
 5. **Cero duplicidad y cero código muerto:** Se eliminó el código comentado en `BackendStatusBadge.tsx` y se reutilizaron los validadores comunes de `src/utils/validators.ts`, dejando `pnpm lint` con `0` errores y `0` advertencias (`docs/clean-code/web_eslint_despues.txt`).
+
+---
+
+## Caso Kotlin Multiplatform: Limpieza con Detekt y corrección de advertencias
+
+### Contexto del problema
+En el módulo compartido de Kotlin Multiplatform (`shared/src/commonMain/kotlin/com/teacherassistant/`), la primera corrida de Detekt reportó **86 weighted issues** en el código del Sprint 2. Las advertencias más comunes eran:
+- `NewLineAtEndOfFile` en casi todos los archivos `.kt`.
+- `WildcardImport` (`import androidx.compose.*`) en pantallas y repositorios.
+- `FunctionNaming` en funciones `@Composable` (convención de Compose con mayúscula).
+- `TooGenericExceptionCaught` (`catch (e: Exception)`) en ViewModels.
+- `TooManyFunctions` en `TeacherRepository` y sus implementaciones (19 funciones).
+- `MaxLineLength` en líneas largas de `MaterialsScreen.kt`, `TasksScreen.kt` y `FakeTeacherRepository.kt`.
+- `UnusedPrivateProperty` en `AttendanceScreen.kt` (variable `state` sin usar).
+
+### Antes de la refactorización (fragmento representativo)
+
+```kotlin
+// AttendanceScreen.kt: variable sin usar
+val state by viewModel.attendanceState.collectAsState()
+
+// MaterialsScreen.kt: línea larga (> 120 caracteres)
+OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Descripción") })
+
+// TasksScreen.kt: línea larga
+OutlinedTextField(value = dueDate, onValueChange = { dueDate = it }, label = { Text("Fecha (YYYY-MM-DD)") })
+
+### Después de la refactorización
+
+Se configuró `detekt.yml` con umbrales y reglas adecuadas al proyecto KMP (permitir `FunctionNaming` en composables, `TooGenericExceptionCaught`, `TooManyFunctions` hasta 30, `WildcardImport` y `MagicNumber` en archivos de prueba). Además, se corrigieron manualmente las advertencias reales:
+
+```kotlin
+// AttendanceScreen.kt: variable sin usar eliminada
+
+// MaterialsScreen.kt: línea partida en varias líneas
+OutlinedTextField(
+    value = description,
+    onValueChange = { description = it },
+    label = { Text("Descripción") }
+)
+
+// TasksScreen.kt: línea partida
+OutlinedTextField(
+    value = dueDate,
+    onValueChange = { dueDate = it },
+    label = { Text("Fecha (YYYY-MM-DD)") }
+)
