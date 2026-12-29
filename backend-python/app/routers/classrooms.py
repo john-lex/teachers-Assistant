@@ -2,8 +2,8 @@ from fastapi import APIRouter, Response
 from sqlalchemy import select
 from app.models import Classroom, Enrollment, Student
 from app.schemas import ClassroomIn, ClassroomOut, StudentOut
-from app.security import DB, CurrentTeacher
-from app.services.common import classroom, student, commit
+from app.security import CurrentTeacher, DB
+from app.services.common import apply_updates, classroom, commit, student
 
 router = APIRouter(prefix='/classrooms', tags=['Clases'])
 
@@ -32,8 +32,7 @@ def get_classroom(classroom_id: int, db: DB, teacher: CurrentTeacher):
 @router.put('/{classroom_id}', response_model=ClassroomOut)
 def update_classroom(classroom_id: int, body: ClassroomIn, db: DB, teacher: CurrentTeacher):
     item = classroom(db, classroom_id, teacher.id, active=True)
-    for key, value in body.model_dump().items():
-        setattr(item, key, value)
+    apply_updates(item, body.model_dump())
     commit(db)
     return item
 
@@ -48,9 +47,13 @@ def archive_classroom(classroom_id: int, db: DB, teacher: CurrentTeacher):
 @router.get('/{classroom_id}/students', response_model=list[StudentOut])
 def roster(classroom_id: int, db: DB, teacher: CurrentTeacher):
     classroom(db, classroom_id, teacher.id)
-    return db.scalars(select(Student).join(Enrollment, Student.id == Enrollment.student_id)
-                      .where(Enrollment.classroom_id == classroom_id, Student.teacher_id == teacher.id)
-                      .order_by(Student.first_name, Student.id)).all()
+    stmt = (
+        select(Student)
+        .join(Enrollment, Student.id == Enrollment.student_id)
+        .where(Enrollment.classroom_id == classroom_id, Student.teacher_id == teacher.id)
+        .order_by(Student.first_name, Student.id)
+    )
+    return db.scalars(stmt).all()
 
 
 @router.put('/{classroom_id}/students/{student_id}', status_code=204)

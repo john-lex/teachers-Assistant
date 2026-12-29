@@ -1,6 +1,15 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    HttpUrl,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -77,6 +86,27 @@ class AttendanceOut(AttendanceEntry, ORM):
     id: int
     classroom_id: int
     day: date
+
+
+class AttendanceReportItemOut(BaseModel):
+    student_id: int
+    student_name: str
+    email: EmailStr
+    PRESENT: int
+    ABSENT: int
+    LATE: int
+    EXCUSED: int
+    total: int
+    attendance_rate: int
+
+
+class AttendanceReportOut(BaseModel):
+    classroom_id: int
+    classroom_name: str
+    from_date: date | None = None
+    to_date: date | None = None
+    total_records: int
+    items: list[AttendanceReportItemOut]
 
 
 class MaterialIn(BaseModel):

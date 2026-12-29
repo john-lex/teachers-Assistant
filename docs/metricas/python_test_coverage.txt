@@ -1,0 +1,63 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.7.0 -- D:\proyectos\projecto\teachers-Assistant\backend-python\teacher_assistant\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\proyectos\projecto\teachers-Assistant\backend-python
+plugins: anyio-4.16.0, platformdirs-4.16.0, cov-7.1.0
+collecting ... collected 19 items
+
+tests/test_api.py::test_health PASSED                                    [  5%]
+tests/test_api.py::test_authentication PASSED                            [ 10%]
+tests/test_api.py::test_create_search_update_delete_student PASSED       [ 15%]
+tests/test_api.py::test_validation_and_duplicate PASSED                  [ 21%]
+tests/test_api.py::test_teacher_isolation PASSED                         [ 26%]
+tests/test_api.py::test_dashboard_tasks_and_archive PASSED               [ 31%]
+tests/test_api.py::test_attendance_create_and_update PASSED              [ 36%]
+tests/test_api.py::test_attendance_report_json_and_csv PASSED            [ 42%]
+tests/test_api.py::test_materials PASSED                                 [ 47%]
+tests/test_api.py::test_ai_disabled PASSED                               [ 52%]
+tests/test_api.py::test_validation_does_not_echo_password PASSED         [ 57%]
+tests/test_api.py::test_ai_with_mock_provider PASSED                     [ 63%]
+tests/test_api.py::test_duplicate_document_and_optional_blank PASSED     [ 68%]
+tests/test_api.py::test_classroom_crud_archive_and_unenroll PASSED       [ 73%]
+tests/test_api.py::test_attendance_all_statuses_and_invalid_status PASSED [ 78%]
+tests/test_api.py::test_materials_dangerous_url_blocked_and_404 PASSED   [ 84%]
+tests/test_api.py::test_tasks_filter_and_delete PASSED                   [ 89%]
+tests/test_api.py::test_iso27001_cross_teacher_isolation_all_modules PASSED [ 94%]
+tests/test_api.py::test_security_and_error_paths PASSED                  [100%]
+
+============================== warnings summary ===============================
+teacher_assistant\Lib\site-packages\fastapi\testclient.py:1
+  D:\proyectos\projecto\teachers-Assistant\backend-python\teacher_assistant\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.9-final-0 _______________
+
+Name                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------
+app\__init__.py                 0      0   100%
+app\config.py                  15      0   100%
+app\create_teacher.py          30     30     0%   1-34
+app\database.py                19      3    84%   16-18
+app\main.py                    24      0   100%
+app\models.py                  60      0   100%
+app\routers\__init__.py         0      0   100%
+app\routers\ai.py               8      0   100%
+app\routers\attendance.py      44      0   100%
+app\routers\auth.py            17      0   100%
+app\routers\classrooms.py      55      0   100%
+app\routers\dashboard.py       36      0   100%
+app\routers\materials.py       42      0   100%
+app\routers\reports.py         20      0   100%
+app\routers\students.py        40      0   100%
+app\schemas.py                103      0   100%
+app\security.py                45      1    98%   68
+app\services\__init__.py        0      0   100%
+app\services\ai.py             32      0   100%
+app\services\common.py         27      0   100%
+app\services\reports.py        57      0   100%
+---------------------------------------------------------
+TOTAL                         674     34    95%
+Coverage HTML written to dir ../docs/metricas/cov-python
+======================= 19 passed, 1 warning in 17.36s ========================

@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setAccessToken } from '../src/services/apiClient';
-import { attendanceService } from '../src/services/attendance.service';
-import { classroomsService } from '../src/services/classrooms.service';
 import { materialsService } from '../src/services/materials.service';
 import { buildAttendanceCsv, reportsService } from '../src/services/reports.service';
 import { tasksService } from '../src/services/tasks.service';
@@ -86,22 +84,55 @@ describe('Sprint 3 — Servicios de Tareas y Materiales con Bearer token', () =>
 
 describe('Sprint 3 — Reporte de Asistencia y Exportación CSV', () => {
   afterEach(() => {
+    setAccessToken(null);
     vi.restoreAllMocks();
   });
 
-  it('agrega totales por estudiante filtrando por rango de fechas y genera CSV seguro', async () => {
-    vi.spyOn(classroomsService, 'getRoster').mockResolvedValue([
-      { id: 1, first_name: 'Sofía', last_name: 'Ramírez', email: 'sofia@edu.co', document_number: '101', created_at: '2026-12-01T00:00:00Z' },
-      { id: 2, first_name: '=Mateo', last_name: 'Gómez', email: 'mateo@edu.co', document_number: '102', created_at: '2026-12-01T00:00:00Z' },
-    ]);
-    vi.spyOn(attendanceService, 'listAttendance').mockResolvedValue([
-      { id: 1, classroom_id: 1, student_id: 1, day: '2026-12-10', status: 'PRESENT', notes: null },
-      { id: 2, classroom_id: 1, student_id: 1, day: '2026-12-15', status: 'LATE', notes: null },
-      { id: 3, classroom_id: 1, student_id: 2, day: '2026-12-15', status: 'ABSENT', notes: null },
-      { id: 4, classroom_id: 1, student_id: 2, day: '2026-12-22', status: 'PRESENT', notes: null },
-    ]);
+  it('consulta el endpoint backend de reportes con Bearer token y genera CSV seguro', async () => {
+    setAccessToken('token-reportes');
+    const apiPayload = {
+      classroom_id: 1,
+      classroom_name: 'Álgebra 9A',
+      from_date: '2026-12-12',
+      to_date: '2026-12-20',
+      total_records: 2,
+      items: [
+        {
+          student_id: 1,
+          student_name: 'Sofía Ramírez',
+          email: 'sofia@edu.co',
+          PRESENT: 0,
+          ABSENT: 0,
+          LATE: 1,
+          EXCUSED: 0,
+          total: 1,
+          attendance_rate: 100,
+        },
+        {
+          student_id: 2,
+          student_name: '=Mateo Gómez',
+          email: 'mateo@edu.co',
+          PRESENT: 0,
+          ABSENT: 1,
+          LATE: 0,
+          EXCUSED: 0,
+          total: 1,
+          attendance_rate: 0,
+        },
+      ],
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(apiPayload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
 
     const report = await reportsService.getClassroomAttendanceReport(1, 'Álgebra 9A', '2026-12-12', '2026-12-20');
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://127.0.0.1:8000/api/classrooms/1/reports/attendance?from_date=2026-12-12&to_date=2026-12-20');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer token-reportes');
     expect(report.total_records).toBe(2);
     expect(report.items[0]).toMatchObject({ student_name: 'Sofía Ramírez', LATE: 1, PRESENT: 0, attendance_rate: 100 });
     expect(report.items[1]).toMatchObject({ ABSENT: 1, attendance_rate: 0 });

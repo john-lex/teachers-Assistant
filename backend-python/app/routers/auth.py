@@ -14,7 +14,10 @@ def login(body: Login, db: DB):
     valid = verify_password(body.password, teacher.password_hash if teacher else DUMMY_HASH)
     if not teacher or not valid or not teacher.active:
         raise HTTPException(401, 'Correo o contraseña incorrectos')
-    return LoginOut(access_token=issue_token(teacher.id), teacher=TeacherOut.model_validate(teacher))
+    return LoginOut(
+        access_token=issue_token(teacher.id),
+        teacher=TeacherOut.model_validate(teacher),
+    )
 
 
 @router.get('/me', response_model=TeacherOut)

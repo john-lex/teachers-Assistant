@@ -1,5 +1,7 @@
+import { env } from '../config/env';
 import type { AttendanceRecord, Student } from '../types/academic';
 import type { AttendanceReportItem, AttendanceReportResponse } from '../types/sprint3';
+import { apiRequest, apiRequestText } from './apiClient';
 import { attendanceService } from './attendance.service';
 import { classroomsService } from './classrooms.service';
 
@@ -7,6 +9,14 @@ function isWithinDateRange(day: string, fromDate?: string, toDate?: string): boo
   if (fromDate && day < fromDate) return false;
   if (toDate && day > toDate) return false;
   return true;
+}
+
+function buildReportQuery(fromDate?: string, toDate?: string): string {
+  const params = new URLSearchParams();
+  if (fromDate) params.set('from_date', fromDate);
+  if (toDate) params.set('to_date', toDate);
+  const query = params.toString();
+  return query ? `?${query}` : '';
 }
 
 function buildStudentReportItem(student: Student, records: AttendanceRecord[]): AttendanceReportItem {
@@ -60,6 +70,21 @@ export function buildAttendanceCsv(report: AttendanceReportResponse): string {
   return `\uFEFF${lines.join('\r\n')}`;
 }
 
+function triggerCsvDownload(csv: string, classroomId: number): void {
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = `asistencia_salon_${classroomId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export const reportsService = {
   async getClassroomAttendanceReport(
     classroomId: number,
@@ -68,6 +93,14 @@ export const reportsService = {
     toDate?: string,
     signal?: AbortSignal,
   ): Promise<AttendanceReportResponse> {
+    if (!env.useMock) {
+      const query = buildReportQuery(fromDate, toDate);
+      return apiRequest<AttendanceReportResponse>(
+        `/api/classrooms/${classroomId}/reports/attendance${query}`,
+        { signal },
+      );
+    }
+
     const [roster, allAttendance] = await Promise.all([
       classroomsService.getRoster(classroomId, signal),
       attendanceService.listAttendance(classroomId, undefined, signal),
@@ -92,24 +125,21 @@ export const reportsService = {
     fromDate?: string,
     toDate?: string,
   ): Promise<void> {
+    if (!env.useMock) {
+      const query = buildReportQuery(fromDate, toDate);
+      const csv = await apiRequestText(
+        `/api/classrooms/${classroomId}/reports/attendance/csv${query}`,
+      );
+      triggerCsvDownload(csv, classroomId);
+      return;
+    }
+
     const report = await reportsService.getClassroomAttendanceReport(
       classroomId,
       classroomName,
       fromDate,
       toDate,
     );
-    const csv = buildAttendanceCsv(report);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const objectUrl = URL.createObjectURL(blob);
-    try {
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = `asistencia_salon_${classroomId}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
+    triggerCsvDownload(buildAttendanceCsv(report), classroomId);
   },
 };

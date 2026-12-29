@@ -17,6 +17,7 @@ export interface ApiRequestOptions {
   body?: unknown;
   skipAuth?: boolean;
   signal?: AbortSignal;
+  accept?: string;
 }
 
 interface ValidationErrorItem {
@@ -40,10 +41,13 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
-function buildHeaders(skipAuth: boolean): Record<string, string> {
+function buildHeaders(skipAuth: boolean, accept?: string): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
+  if (accept) {
+    headers.Accept = accept;
+  }
   if (!skipAuth && inMemoryToken) {
     headers.Authorization = `Bearer ${inMemoryToken}`;
   }
@@ -84,11 +88,11 @@ async function parseErrorResponse(response: Response): Promise<{ detail: string;
 }
 
 async function performFetch(url: string, options: ApiRequestOptions): Promise<Response> {
-  const { method = 'GET', body, skipAuth = false, signal } = options;
+  const { method = 'GET', body, skipAuth = false, signal, accept } = options;
   try {
     return await fetch(url, {
       method,
-      headers: buildHeaders(skipAuth),
+      headers: buildHeaders(skipAuth, accept),
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
@@ -104,7 +108,7 @@ async function performFetch(url: string, options: ApiRequestOptions): Promise<Re
   }
 }
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+async function requestOrThrow(path: string, options: ApiRequestOptions = {}): Promise<Response> {
   const response = await performFetch(`${env.apiUrl}${path}`, options);
 
   if (!response.ok) {
@@ -116,9 +120,23 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     throw new ApiError(detail, response.status, code);
   }
 
+  return response;
+}
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const response = await requestOrThrow(path, options);
+
   if (response.status === 204) {
     return undefined as T;
   }
 
   return (await response.json()) as T;
+}
+
+export async function apiRequestText(path: string, options: ApiRequestOptions = {}): Promise<string> {
+  const response = await requestOrThrow(path, {
+    accept: 'text/csv, text/plain',
+    ...options,
+  });
+  return response.text();
 }
