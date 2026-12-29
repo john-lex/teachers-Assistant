@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, Date, DateTime, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
@@ -19,10 +19,8 @@ class Teacher(Base):
 
 class Student(Base):
     __tablename__ = 'students'
-    __table_args__ = (
-        UniqueConstraint('teacher_id', 'email'),
-        UniqueConstraint('teacher_id', 'document_number'),
-    )
+    __table_args__ = (UniqueConstraint('teacher_id', 'email'),
+                      UniqueConstraint('teacher_id', 'document_number'))
     id: Mapped[int] = mapped_column(primary_key=True)
     teacher_id: Mapped[int] = mapped_column(ForeignKey('teachers.id'), index=True)
     first_name: Mapped[str] = mapped_column(String(100))
@@ -44,30 +42,16 @@ class Classroom(Base):
 
 class Enrollment(Base):
     __tablename__ = 'enrollments'
-    classroom_id: Mapped[int] = mapped_column(
-        ForeignKey('classrooms.id', ondelete='CASCADE'),
-        primary_key=True,
-    )
-    student_id: Mapped[int] = mapped_column(
-        ForeignKey('students.id', ondelete='CASCADE'),
-        primary_key=True,
-    )
+    classroom_id: Mapped[int] = mapped_column(ForeignKey('classrooms.id', ondelete='CASCADE'), primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey('students.id', ondelete='CASCADE'), primary_key=True)
 
 
 class Attendance(Base):
     __tablename__ = 'attendance'
-    __table_args__ = (
-        UniqueConstraint('classroom_id', 'student_id', 'day'),
-        CheckConstraint(
-            "status IN ('PRESENT','ABSENT','LATE','EXCUSED')",
-            name='ck_attendance_status',
-        ),
-    )
+    __table_args__ = (UniqueConstraint('classroom_id', 'student_id', 'day'),
+                      CheckConstraint("status IN ('PRESENT','ABSENT','LATE','EXCUSED')", name='ck_attendance_status'))
     id: Mapped[int] = mapped_column(primary_key=True)
-    classroom_id: Mapped[int] = mapped_column(
-        ForeignKey('classrooms.id', ondelete='CASCADE'),
-        index=True,
-    )
+    classroom_id: Mapped[int] = mapped_column(ForeignKey('classrooms.id', ondelete='CASCADE'), index=True)
     student_id: Mapped[int] = mapped_column(ForeignKey('students.id', ondelete='CASCADE'))
     day: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(10))
@@ -77,10 +61,7 @@ class Attendance(Base):
 class Material(Base):
     __tablename__ = 'materials'
     id: Mapped[int] = mapped_column(primary_key=True)
-    classroom_id: Mapped[int] = mapped_column(
-        ForeignKey('classrooms.id', ondelete='CASCADE'),
-        index=True,
-    )
+    classroom_id: Mapped[int] = mapped_column(ForeignKey('classrooms.id', ondelete='CASCADE'), index=True)
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     url: Mapped[str | None] = mapped_column(String(2083))

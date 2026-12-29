@@ -1,2 +1,0 @@
-$ flake8 app/ tests/ --max-line-length=100
-0 errors

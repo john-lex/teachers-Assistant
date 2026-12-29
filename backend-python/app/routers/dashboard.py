@@ -1,30 +1,18 @@
 from fastapi import APIRouter, Response
-from sqlalchemy import func, select
-from app.models import Classroom, Student, Task
+from sqlalchemy import select, func
+from app.models import Student, Classroom, Task
 from app.schemas import Dashboard, TaskIn, TaskOut
-from app.security import CurrentTeacher, DB
-from app.services.common import apply_updates, commit, owned
+from app.security import DB, CurrentTeacher
+from app.services.common import owned, commit
 
 router = APIRouter(tags=['Panel y pendientes'])
 
 
 @router.get('/dashboard', response_model=Dashboard)
 def dashboard(db: DB, teacher: CurrentTeacher):
-    classes = db.scalar(
-        select(func.count(Classroom.id)).where(
-            Classroom.teacher_id == teacher.id,
-            Classroom.active.is_(True),
-        )
-    )
-    students = db.scalar(
-        select(func.count(Student.id)).where(Student.teacher_id == teacher.id)
-    )
-    pending = db.scalar(
-        select(func.count(Task.id)).where(
-            Task.teacher_id == teacher.id,
-            Task.completed.is_(False),
-        )
-    )
+    classes = db.scalar(select(func.count(Classroom.id)).where(Classroom.teacher_id == teacher.id, Classroom.active.is_(True)))
+    students = db.scalar(select(func.count(Student.id)).where(Student.teacher_id == teacher.id))
+    pending = db.scalar(select(func.count(Task.id)).where(Task.teacher_id == teacher.id, Task.completed.is_(False)))
     return Dashboard(teacher_name=teacher.name, classes=classes, students=students, pending=pending)
 
 
@@ -47,7 +35,8 @@ def create_task(body: TaskIn, db: DB, teacher: CurrentTeacher):
 @router.put('/tasks/{task_id}', response_model=TaskOut)
 def update_task(task_id: int, body: TaskIn, db: DB, teacher: CurrentTeacher):
     item = owned(db, Task, task_id, teacher.id)
-    apply_updates(item, body.model_dump())
+    for key, value in body.model_dump().items():
+        setattr(item, key, value)
     commit(db)
     return item
 

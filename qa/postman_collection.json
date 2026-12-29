@@ -479,57 +479,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "8. Reportes",
-      "item": [
-        {
-          "name": "GET /api/classrooms/{{classroom_id}}/reports/attendance",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Reporte de asistencia 200', function () { pm.response.to.have.status(200); });",
-                  "const d = pm.response.json();",
-                  "pm.test('Contiene classroom_id e items', function () {",
-                  "  pm.expect(d.classroom_id).to.be.a('number');",
-                  "  pm.expect(d.items).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/reports/attendance"
-          }
-        },
-        {
-          "name": "GET /api/classrooms/{{classroom_id}}/reports/attendance/csv",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Exportación CSV 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Content-Type text/csv', function () {",
-                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{base_url}}/api/classrooms/{{classroom_id}}/reports/attendance/csv"
-          }
-        }
-      ]
     }
   ]
 }

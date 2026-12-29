@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 import jwt
 from fastapi import Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
@@ -31,36 +31,22 @@ def verify_password(password: str, encoded: str) -> bool:
 
 def issue_token(teacher_id: int) -> str:
     now = datetime.now(timezone.utc)
-    claims = {
-        'sub': str(teacher_id),
-        'iss': 'teachers',
-        'iat': now,
-        'exp': now + timedelta(minutes=settings().jwt_minutes),
-    }
-    return jwt.encode(claims, settings().jwt_secret, algorithm='HS256')
+    return jwt.encode({'sub': str(teacher_id), 'iss': 'teachers', 'iat': now,
+                       'exp': now + timedelta(minutes=settings().jwt_minutes)},
+                      settings().jwt_secret, algorithm='HS256')
 
 
 DB = Annotated[Session, Depends(get_db)]
 bearer = HTTPBearer(auto_error=False)
-CredentialsDep = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
 
 
-def current_teacher(db: DB, credentials: CredentialsDep) -> Teacher:
-    error = HTTPException(
-        401,
-        'Credenciales inválidas o vencidas',
-        headers={'WWW-Authenticate': 'Bearer'},
-    )
+def current_teacher(db: DB, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> Teacher:
+    error = HTTPException(401, 'Credenciales inválidas o vencidas', headers={'WWW-Authenticate': 'Bearer'})
     if credentials is None:
         raise error
     try:
-        claims = jwt.decode(
-            credentials.credentials,
-            settings().jwt_secret,
-            algorithms=['HS256'],
-            issuer='teachers',
-            options={'require': ['sub', 'iss', 'iat', 'exp']},
-        )
+        claims = jwt.decode(credentials.credentials, settings().jwt_secret, algorithms=['HS256'],
+                            issuer='teachers', options={'require': ['sub', 'iss', 'iat', 'exp']})
         teacher = db.get(Teacher, int(claims['sub']))
     except (jwt.InvalidTokenError, ValueError, TypeError):
         raise error from None
