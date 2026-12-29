@@ -72,6 +72,7 @@ dependencies {
 detekt {
     buildUponDefaultConfig = true
     allRules = false
+    config.setFrom(files("$rootDir/detekt.yml"))
     source.setFrom(
         files(
             "src/commonMain/kotlin",
@@ -85,6 +86,6 @@ tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
     jvmTarget = "17"
     reports {
         html.required.set(true)
-        html.outputLocation.set(file("$rootDir/../docs/clean-code/kotlin_detekt_antes.html"))
+        html.outputLocation.set(file("$rootDir/../../docs/clean-code/kotlin_detekt_despues.html"))
     }
 }

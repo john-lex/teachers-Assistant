@@ -21,8 +21,7 @@ fun AttendanceScreen(
     courseId: Long,
     date: String = "2026-12-15"
 ) {
-    val state by viewModel.attendanceState.collectAsState()
-    val marks = remember { mutableStateMapOf<Long, AttendanceStatus>() }
+        val marks = remember { mutableStateMapOf<Long, AttendanceStatus>() }
 
     LaunchedEffect(courseId, date) {
         viewModel.loadAttendance(courseId, date)

@@ -3,7 +3,9 @@ package com.teacherassistant.repository
 import com.teacherassistant.dto.AttendanceBatchRequest
 import com.teacherassistant.dto.AttendanceRecordDto
 import com.teacherassistant.dto.CourseDto
+import com.teacherassistant.dto.MaterialDto
 import com.teacherassistant.dto.StudentDto
+import com.teacherassistant.dto.TaskDto
 
 class FakeTeacherRepository : TeacherRepository {
     private val courses = mutableListOf(
@@ -15,6 +17,14 @@ class FakeTeacherRepository : TeacherRepository {
         StudentDto(2, 1, 1, "Carlos Gómez", "87654321", "carlos@mail.com", "Marta Gómez", "3009876543")
     )
     private val attendance = mutableListOf<AttendanceRecordDto>()
+    private val materials = mutableListOf(
+        MaterialDto(1, 1, "Guía de Matemáticas", "Ejercicios de fracciones", "https://ejemplo.com/guia", "Contenido de la guía", "2026-12-20"),
+        MaterialDto(2, 1, "Lectura de Ciencias", "Capítulo 1", "https://ejemplo.com/lectura", null, "2026-12-21")
+    )
+    private val tasks = mutableListOf(
+        TaskDto(1, 1, "Preparar examen", "2026-12-22", false),
+        TaskDto(2, 1, "Revisar tareas", "2026-12-23", true)
+    )
 
     override suspend fun getCourses(institutionId: Long): List<CourseDto> =
         courses.filter { it.institutionId == institutionId }
@@ -84,4 +94,42 @@ class FakeTeacherRepository : TeacherRepository {
                     (courseId == null || it.courseId == courseId) &&
                     (studentId == null || it.studentId == studentId)
         }
+
+    override suspend fun getMaterials(classroomId: Long): List<MaterialDto> =
+        materials.filter { it.classroomId == classroomId }
+
+    override suspend fun createMaterial(material: MaterialDto): MaterialDto {
+        val new = material.copy(id = (materials.maxOfOrNull { it.id ?: 0L } ?: 0L) + 1)
+        materials.add(new)
+        return new
+    }
+
+    override suspend fun updateMaterial(material: MaterialDto): MaterialDto {
+        val idx = materials.indexOfFirst { it.id == material.id }
+        if (idx >= 0) materials[idx] = material
+        return material
+    }
+
+    override suspend fun deleteMaterial(materialId: Long) {
+        materials.removeAll { it.id == materialId }
+    }
+
+    override suspend fun getTasks(teacherId: Long): List<TaskDto> =
+        tasks.filter { it.teacherId == teacherId }
+
+    override suspend fun createTask(task: TaskDto): TaskDto {
+        val new = task.copy(id = (tasks.maxOfOrNull { it.id ?: 0L } ?: 0L) + 1)
+        tasks.add(new)
+        return new
+    }
+
+    override suspend fun updateTask(task: TaskDto): TaskDto {
+        val idx = tasks.indexOfFirst { it.id == task.id }
+        if (idx >= 0) tasks[idx] = task
+        return task
+    }
+
+    override suspend fun deleteTask(taskId: Long) {
+        tasks.removeAll { it.id == taskId }
+    }
 }

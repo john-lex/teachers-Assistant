@@ -3,7 +3,9 @@ package com.teacherassistant.repository
 import com.teacherassistant.dto.AttendanceBatchRequest
 import com.teacherassistant.dto.AttendanceRecordDto
 import com.teacherassistant.dto.CourseDto
+import com.teacherassistant.dto.MaterialDto
 import com.teacherassistant.dto.StudentDto
+import com.teacherassistant.dto.TaskDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.*
@@ -80,4 +82,46 @@ class KtorTeacherRepository(
             if (courseId != null) parameter("courseId", courseId)
             if (studentId != null) parameter("studentId", studentId)
         }.body()
+
+    override suspend fun getMaterials(classroomId: Long): List<MaterialDto> =
+        client.get("$baseUrl/materials") {
+            parameter("classroomId", classroomId)
+        }.body()
+
+    override suspend fun createMaterial(material: MaterialDto): MaterialDto =
+        client.post("$baseUrl/materials") {
+            contentType(ContentType.Application.Json)
+            setBody(material)
+        }.body()
+
+    override suspend fun updateMaterial(material: MaterialDto): MaterialDto =
+        client.put("$baseUrl/materials/${material.id}") {
+            contentType(ContentType.Application.Json)
+            setBody(material)
+        }.body()
+
+    override suspend fun deleteMaterial(materialId: Long) {
+        client.delete("$baseUrl/materials/$materialId")
+    }
+
+    override suspend fun getTasks(teacherId: Long): List<TaskDto> =
+        client.get("$baseUrl/tasks") {
+            parameter("teacherId", teacherId)
+        }.body()
+
+    override suspend fun createTask(task: TaskDto): TaskDto =
+        client.post("$baseUrl/tasks") {
+            contentType(ContentType.Application.Json)
+            setBody(task)
+        }.body()
+
+    override suspend fun updateTask(task: TaskDto): TaskDto =
+        client.put("$baseUrl/tasks/${task.id}") {
+            contentType(ContentType.Application.Json)
+            setBody(task)
+        }.body()
+
+    override suspend fun deleteTask(taskId: Long) {
+        client.delete("$baseUrl/tasks/$taskId")
+    }
 }
