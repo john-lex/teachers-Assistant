@@ -36,15 +36,13 @@ Los 3 clientes implementan los mismos **8 módulos operativos** sincronizados co
 
 ---
 
-## 3. Distribución del Equipo (2 Subequipos en Paralelo)
-*(Actualizar con nombres y usuarios reales de GitHub antes de la entrega)*
+## 3. Distribución del Equipo
 
 | Subequipo | Integrante | Usuario GitHub | Responsabilidad Técnica | Evidencias en `docs/` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Backend + Web** | Integrante 1 | `@usuario1` | `backend-python/` (BD 10 tablas, Auth, Multi-Colegio, Notas, Auditoría, `pytest`) | `flake8`, `radon`, `cov-python`, ISO 27001, UML Clases y Secuencia |
-| **Backend + Web** | Integrante 2 | `@usuario2` | `web-react/` (SPA completa en React + Vite + TS, seguridad cliente, `Vitest`, Postman) | `eslint`, `cov-web`, `npm/pnpm audit`, `qa/postman_collection.json`, ISO 29119 |
-| **Móvil + Escritorio** | Integrante 3 | `@usuario3` | `client-kotlin-multiplatform/` (Ktor, Auth, Colegios, Dashboard, Cursos, Estudiantes, Asistencia, `.apk`) | `detekt`, Clean Code Kotlin, `commonTest`, UML Casos de Uso |
-| **Móvil + Escritorio** | Integrante 4 | `@usuario4` | `client-kotlin-multiplatform/` (Layout responsivo, Notas, Calendario, Material, Reportes/Auditoría, `.jar`/`.exe`) | ISO 9001, ISO 25010, UML Despliegue, consolidado `REPORTE_METRICO.md` |
+| **Backend + Web** | Diocelly Díaz | [@DiocellyD](https://github.com/DiocellyD) | `backend-python/` (BD 10 tablas, Auth, Multi-Colegio, Notas, Auditoría, `pytest`) | `flake8`, `radon`, `cov-python`, ISO 27001, UML Clases y Secuencia |
+| **Backend + Web** | John T | [@john-lex](https://github.com/john-lex) | `Front/web-react/` (SPA completa en React + Vite + TS, seguridad cliente, `Vitest`, Postman) | `eslint`, `cov-web`, `npm/pnpm audit`, `qa/postman_collection.json`, ISO 29119 |
+| **Móvil + Escritorio** | Eric Lara | [@ericlara79](https://github.com/ericlara79) | `Intergracion/client-kotlin-multiplatform/` (Ktor, Auth, Colegios, Dashboard, Cursos, Estudiantes, Asistencia, Materiales, Tareas, `.apk` y `.jar`; Detekt, `commonTest`, Clean Code Kotlin, UML y métricas) | `detekt`, `commonTest`, `refactorizacion_antes_despues.md`, `kotlin_detekt_*.html`, `docs/metricas/kotlin_tests/` |
 
 ---
 
