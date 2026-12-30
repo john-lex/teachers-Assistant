@@ -19,3 +19,13 @@ Este documento registra los defectos detectados durante las revisiones de códig
 | `BUG-04` | 2026-12-20 | Web / API | Sprint 3 / Integración | Rechazo de preflight CORS (`400 Bad Request`) al abrir el cliente en `127.0.0.1:5173` porque FastAPI autoriza `http://localhost:5173`. Se fijó `host: 'localhost'` y `strictPort: true` en `vite.config.ts`. | Media | Cerrado | `[PR Sprint 3]` |
 
 > Nota para el equipo: agregar en esta misma tabla los defectos detectados en `backend-python` (Python) y `client-kotlin-multiplatform` (Móvil / Escritorio) con su respectivo número de Pull Request en la columna `PR Fix` antes de cerrar el reporte final en `develop`.
+
+---
+
+## Prueba punta a punta — Sprint 4 (Backend Render + Web + Escritorio + Móvil Android)
+
+- **Fecha:** 2026-12-30
+- **Entorno:** Backend en Render (`https://backend-teacher.onrender.com/api`) con base de datos PostgreSQL en Neon.
+- **Clientes evaluados:** Web (React), Escritorio (Kotlin `.jar`), Móvil Android (Kotlin `.apk`).
+- **Resultado:** Aprobado. Los 3 clientes muestran los mismos estudiantes del backend (`Ana Pérez Gonzalez` id 2 y `Juan Bautista` id 3) tras autenticación JWT.
+- **Observaciones:** La pantalla de Asistencia en Kotlin usa estudiantes de prueba locales; pendiente conectar al backend real. APK actualizado en `releases/teacher-assistant-mobile.apk`.
